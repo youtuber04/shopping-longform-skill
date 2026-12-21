@@ -3,7 +3,7 @@
 
   python scripts/tts_scenes.py OUT [--workers 4] [--pad 0.25]
 
-목소리: 돈벌자 홈페이지 서버의 구글 클라우드 TTS Charon(남자) — site_tts.py 를 연결 값(.env.local)이 있는
+목소리: 돈벌자 홈페이지(관리자 [API 연결]의 구글 TTS 키) 서버가 만드는 구글 클라우드 TTS **Kore(여성)** — site_tts.py 를 연결 값(.env.local)이 있는
 스킬 폴더에서 실행한다. 폴더는 환경변수 SHOPLONG_TTS_DIR 로 바꿀 수 있다.
 각 장면: "tts"(읽기용 글, 숫자·영어를 한글로) 가 있으면 그것을, 없으면 "caption" 을 읽는다.
 """
@@ -43,7 +43,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--pad", type=float, default=0.25, help="문장 뒤 쉼(초)")
-    ap.add_argument("--voice", default="Charon")
+    ap.add_argument("--voice", default="Kore", help="구글 TTS 목소리(기본 Kore 여성, 2026-12-21 사용자 지정)")
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
     out = Path(a.out).resolve()

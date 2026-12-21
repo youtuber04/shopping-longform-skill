@@ -6,7 +6,7 @@
 입력: OUT/products.json(make_links.py 를 거친 것), OUT/meta_input.json, OUT/scenes.json(장 시작 초 계산)
 meta_input.json 예:
  {"title": "2026 건조기 추천 TOP5, 우리 집 용량 모르고 사면 돈 버립니다",
-  "category": "건조기", "hook": "건조기, 비싸고 큰 게 무조건 좋을까요? …(2줄)",
+  "category": "건조기", "top_label": "TOP5"(VS 영상이면 "쿠쿠 vs 쿠첸 비교" 등), "hook": "건조기, 비싸고 큰 게 무조건 좋을까요? …(2줄)",
   "summary": "원룸용부터 최상위 모델까지, 상황별로 맞는 건조기 5가지를 가격 순서대로 정리했어요.",
   "hashtags": ["건조기추천", "건조기", "미니건조기"], "tags": ["건조기 추천", "…"],
   "comment_ask": "댓글에 최대 예산과 가장 중요하게 보는 기준 한 가지를 남겨 주세요. 후회 없을 모델 하나로 짚어 드릴게요."}
@@ -30,18 +30,19 @@ def ts(sec: float) -> str:
     return "%02d:%02d" % (sec // 60, sec % 60) if sec < 3600 else "%d:%02d:%02d" % (sec // 3600, sec % 3600 // 60, sec % 60)
 
 
-def product_block(prods: list[dict], category: str) -> str:
+def product_block(prods: list[dict], category: str, label: str | None = None) -> str:
     any_naver = any(p.get("naver") for p in prods)
-    lines = [DISCLOSURE_BOTH if any_naver else DISCLOSURE_CP, "🔥%s TOP%d" % (category, len(prods))]
+    lines = [DISCLOSURE_BOTH if any_naver else DISCLOSURE_CP, "🔥%s %s" % (category, label or "TOP%d" % len(prods))]
     for i, p in enumerate(prods):
         model = " (%s)" % p["model"] if p.get("model") else ""
         lines.append("%s %s%s | %s" % (NUM[i], p["name"], model, p.get("price_text", "")))
         if p.get("for_who"):
             lines.append("👉 " + p["for_who"])
-        if p.get("naver"):
-            lines.append("🔗 네이버 " + p["naver"])
+        # 사용자 지정(2026-12-21): 쿠팡 파트너스 링크가 위, 네이버 쇼핑커넥트 링크가 아래
         if p.get("coupang"):
             lines.append("🔗 쿠팡 " + p["coupang"])
+        if p.get("naver"):
+            lines.append("🔗 네이버 " + p["naver"])
         lines.append("")
     return "\n".join(lines).rstrip()
 
@@ -53,9 +54,12 @@ def main():
     out = Path(a.out)
     prods = load(out / "products.json")
     mi = load(out / "meta_input.json")
-    missing = [p["name"] for p in prods if not p.get("coupang") and not p.get("naver")]
+    missing = [p["name"] for p in prods if not str(p.get("coupang", "")).startswith("https://link.coupang.com/")]
     if missing:
-        raise SystemExit("링크가 하나도 없는 제품이 있습니다(make_links.py 먼저): %s" % ", ".join(missing))
+        raise SystemExit("쿠팡 파트너스 링크가 없는 제품이 있습니다(그 제품은 바꿔야 함): %s" % ", ".join(missing))
+    cheap = [p["name"] for p in prods if int(p.get("price") or 0) < 100000]
+    if cheap:
+        raise SystemExit("10만 원 미만 제품이 있습니다(소싱 규칙 위반): %s" % ", ".join(cheap))
 
     chapters = []
     sp = out / "scenes.json"
@@ -68,7 +72,7 @@ def main():
     if chapters and chapters[0][0] > 0:
         chapters.insert(0, (0, "인트로"))
 
-    block = product_block(prods, mi.get("category", "추천"))
+    block = product_block(prods, mi.get("category", "추천"), mi.get("top_label"))
     tags_line = " ".join("#" + h.replace(" ", "") for h in mi.get("hashtags", []))
     desc = [tags_line, "", mi.get("hook", ""), mi.get("summary", ""), "", block, "",
             "⚠️ 가격은 할인, 쿠폰, 카드 혜택에 따라 수시로 바뀌어요. 마음에 드는 모델이 있다면 링크에서 현재 최저가를 꼭 확인해 보세요."]
