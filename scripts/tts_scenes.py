@@ -1,0 +1,79 @@
+# -*- coding: utf-8 -*-
+"""scenes.json 의 장면마다 내레이션을 만들고 길이(dur)를 채운다.
+
+  python scripts/tts_scenes.py OUT [--workers 4] [--pad 0.25]
+
+목소리: 돈벌자 홈페이지 서버의 구글 클라우드 TTS Charon(남자) — site_tts.py 를 연결 값(.env.local)이 있는
+스킬 폴더에서 실행한다. 폴더는 환경변수 SHOPLONG_TTS_DIR 로 바꿀 수 있다.
+각 장면: "tts"(읽기용 글, 숫자·영어를 한글로) 가 있으면 그것을, 없으면 "caption" 을 읽는다.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from _common import load, save
+
+DEFAULT_TTS_DIRS = [
+    Path.home() / ".claude" / "skills" / "팡피디-V3.0-영상제작-자동화(정보,뉴스,이슈)-유튜브업로드",
+    Path.home() / ".claude" / "skills" / "돈벌자-편집자동화",
+]
+
+
+def tts_dir() -> Path:
+    if os.environ.get("SHOPLONG_TTS_DIR"):
+        return Path(os.environ["SHOPLONG_TTS_DIR"])
+    for d in DEFAULT_TTS_DIRS:
+        if (d / "scripts" / "site_tts.py").is_file() and (d / ".env.local").is_file():
+            return d
+    raise SystemExit("site_tts.py 와 .env.local 이 있는 폴더를 못 찾았습니다. SHOPLONG_TTS_DIR 로 지정하세요.")
+
+
+def dur(p: Path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)], capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--pad", type=float, default=0.25, help="문장 뒤 쉼(초)")
+    ap.add_argument("--voice", default="Charon")
+    ap.add_argument("--redo", action="store_true")
+    a = ap.parse_args()
+    out = Path(a.out).resolve()
+    data = load(out / "scenes.json")
+    d = tts_dir()
+    (out / "audio").mkdir(exist_ok=True)
+    env = dict(os.environ, PYTHONUTF8="1")
+
+    def one(s):
+        wav = out / "audio" / ("%03d.wav" % int(s["id"]))
+        if a.redo or not wav.is_file() or wav.stat().st_size < 2000:
+            text = s.get("tts") or s["caption"]
+            for _ in range(3):
+                r = subprocess.run([sys.executable, "scripts/site_tts.py", text, str(wav), "--kind", "economy", "--voice", a.voice],
+                                   cwd=d, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+                if wav.is_file() and wav.stat().st_size > 2000:
+                    break
+            else:
+                raise RuntimeError("TTS 실패 %s: %s" % (s["id"], (r.stderr or r.stdout)[-300:]))
+        s["audio"] = "audio/%s" % wav.name
+        s["dur"] = round(dur(wav) + a.pad, 3)
+        return s["id"]
+
+    with ThreadPoolExecutor(a.workers) as ex:
+        for sid in ex.map(one, data["scenes"]):
+            pass
+    save(out / "scenes.json", data)
+    total = sum(s["dur"] for s in data["scenes"])
+    print("장면 %d개, 전체 %d분 %d초" % (len(data["scenes"]), total // 60, total % 60))
+
+
+if __name__ == "__main__":
+    main()

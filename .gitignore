@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+token*.json
+*oauth*
+client_secret*
+naver_links.json
+remotion/node_modules
+remotion/out
+remotion/public/job
+__pycache__/

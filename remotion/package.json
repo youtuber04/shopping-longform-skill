@@ -1,0 +1,22 @@
+{
+  "name": "shopping-longform-remotion",
+  "version": "1.0.0",
+  "description": "V1.0 쇼핑롱폼 — 제품 TOP5 비교 롱폼(16:9) Remotion 프로젝트",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render ShopLong out/video.mp4 --codec=h264 --crf=20 --concurrency=6",
+    "still": "remotion still ShopLong out/frame.png"
+  },
+  "dependencies": {
+    "@remotion/google-fonts": "4.0.537",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.537"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.537",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.4.0"
+  }
+}

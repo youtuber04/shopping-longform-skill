@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "bgm": "",
+  "bgmVolume": 0.06,
+  "scenes": [
+    {"id": 1, "layout": "footage", "dur": 3, "media": "demo/product.png", "start": 0, "caption": "미니 건조기 덜컥 샀다가 후회하시는 분 많으세요", "chips": [{"text": "가성비", "x": 0.06, "y": 0.1}, {"text": "미니 건조기", "x": 0.18, "y": 0.1}]},
+    {"id": 2, "layout": "title", "bg": "white", "dur": 3, "kicker": "건조기는", "title": "비싸고 크다고 [[좋은 게 아니에요]]", "caption": "건조기는 무조건 비싸고 크다고 좋은 게 아니에요", "items": [{"icon": "👨‍👩‍👧", "text": "식구 수"}, {"icon": "👕", "text": "빨래 양", "tag": "+"}, {"icon": "⚖️", "text": "용량", "tag": "+"}, {"icon": "🌀", "text": "건조 방식", "tag": "+"}]},
+    {"id": 3, "layout": "hero", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "media": "demo/product.png", "title": "미니건조기 PRO플러스 3.5kg · [[23만 원대]]", "items": [{"text": "20만 원 초반대"}, {"text": "미니 건조기 중에"}, {"text": "유독 잘 나가는"}], "caption": "미닉스가 유독 잘 나가는 이유가 확실해요"},
+    {"id": 4, "layout": "features", "bg": "blue", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "media": "demo/product.png", "items": [{"icon": "🌬️", "text": "흡기 필터", "sub": "공기가 들어오는"}, {"icon": "🧺", "text": "워셔블 필터", "sub": "큰 보풀 잡는"}, {"icon": "➡️", "text": "배기 필터", "sub": "나가는 공기 거르는"}, {"text": "3중으로 꽉 막아 줘요", "tag": "hi", "icon": "🛡️"}], "caption": "3중으로 꽉 막아 줘요"},
+    {"id": 5, "layout": "vs", "bg": "white", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "left": {"title": "안쪽 통이 스테인리스가 아닌 것", "items": [{"text": "살짝 아쉬워요"}]}, "right": {"title": "그래도 창문만 5cm", "good": true, "items": [{"text": "화장실 쪽으로 방향 틀어 두면"}]}, "caption": "그래도 돌릴 때 창문만 5cm 열어 두면 돼요"},
+    {"id": 6, "layout": "price", "bg": "blue", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "media": "demo/product.png", "title": "원룸 [[입문용]]", "price": "23만 원대", "items": [{"text": "2년 무상 AS"}, {"text": "디자인까지 깔끔"}], "caption": "23만 원대 원룸 입문용으론 제일 후회 없으실 거예요"},
+    {"id": 7, "layout": "cons", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "media": "demo/product.png", "items": [{"text": "열풍을 뒤로 빼는 방식"}, {"text": "환기 안 되는 좁은 방에서"}, {"text": "문 꽉 닫고 돌리면"}], "caption": "방 온도가 후끈해지고 습도가 올라가요"},
+    {"id": 8, "layout": "checklist", "dur": 3, "badge": "1|미닉스 PRO+ 3.5kg", "media": "demo/product.png", "items": [{"text": "빨랫감 한가득"}, {"text": "버튼 한 번만 톡"}, {"text": "문이 열리는"}], "caption": "톡 누르면 문이 열리는 푸시 도어에"},
+    {"id": 9, "layout": "summary", "dur": 3, "active": 2, "items": [{"text": "미닉스 미니건조기 PRO플러스 3.5kg", "sub": "원룸에서 수건·속옷만 매일", "price": "23만 원대"}, {"text": "한일 UV살균 미니 의류건조기 5kg", "sub": "이불·2인 빨래까지 넉넉하게", "price": "29만 원대"}, {"text": "삼성 인버터 건조기 9kg", "sub": "정통 히트펌프 입문기", "price": "68만 원대"}, {"text": "LG 트롬 오브제컬렉션 20kg", "sub": "4인 가족 자동세척", "price": "118만 원대"}, {"text": "삼성 비스포크 AI 건조기 22kg", "sub": "최상위 끝판왕", "price": "192만 원대"}], "caption": "옷감 줄어듦 걱정 없는 정통 히트펌프 입문기를 원한다면"},
+    {"id": 10, "layout": "cta", "dur": 3, "media": "demo/product.png", "title": "할인 쿠폰·[[최저가 링크]]", "items": [{"text": "설명란", "tag": "red"}, {"text": "고정 댓글"}], "caption": "설명란이랑 고정 댓글에 순서대로 걸어 둘게요", "audio": "demo/a1.wav"}
+  ]
+}
