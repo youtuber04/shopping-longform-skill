@@ -5,6 +5,7 @@ import {Scene} from "../types";
 import {BG, C, font, isDark} from "../theme";
 import {Card, Chip, Hi, Mark, Media, Pop} from "../parts";
 import {Model3D} from "./Model3D";
+import {LinkCta} from "./LinkCta";
 
 const stepDelay = (i: number, n: number, durF: number) => Math.min(8 + i * 10, Math.max(8, (durF * 0.6 * i) / Math.max(n, 1)));
 
@@ -332,4 +333,5 @@ export const LAYOUTS: Record<string, React.FC<{s: Scene}>> = {
   summary: Summary,
   cta: Cta,
   model3d: Model3D, // 코드로 만든 3D 제품 장면
+  linkcta: LinkCta, // 할인 쿠폰·최저가 링크 → 설명란·고정 댓글 안내(기준 영상 46~55초)
 };

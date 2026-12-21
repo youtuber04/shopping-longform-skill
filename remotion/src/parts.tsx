@@ -1,6 +1,7 @@
 // 공통 부품: 등장 애니메이션, 아래 자막, 왼쪽 위 제품 배지, 사진/영상, 강조 제목, 칩
 import React from "react";
-import {Img, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
+import {Img, OffthreadVideo, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
+import pretendardBold from "./fonts/Pretendard-Bold.otf";
 import {C, font} from "./theme";
 
 export const usePop = (delay = 0, damping = 14) => {
@@ -106,28 +107,57 @@ export const splitCaption = (s: string, max = 20): string[] => {
   return out.length ? out : [""];
 };
 
-// 아래 가운데 흰 자막 상자(왼쪽 파란 막대)
+// 자막 = 「V9.0 자동차롱폼」 자막 스타일(2026-12-21 사용자 지시, 원래 2026-10-25 승인·고정):
+// Pretendard Bold 58, 한 줄, 아래 가운데 흰 알약 상자, 읽기 전 글자 남색(#0B1F4D) → 읽는 순간 왼쪽부터 파랑(#1A5CFF)으로 채워짐(카라오케)
+const SUB_NAVY = "#0B1F4D";
+const SUB_BLUE = "#1A5CFF";
+const subFontHandle = delayRender("자막 글꼴(Pretendard Bold)");
+new FontFace("PretendardSub", `url(${pretendardBold})`, {weight: "700"})
+  .load()
+  .then((ff) => {
+    (document as any).fonts.add(ff);
+    continueRender(subFontHandle);
+  })
+  .catch(() => continueRender(subFontHandle));
+
 export const Caption: React.FC<{text: string}> = ({text}) => {
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, "")); // 자막에는 강조 표시([[ ]])를 빼고 보여 준다
+  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, ""), 22); // 강조 표시([[ ]])는 빼고, 한 줄 22자 안팎
   const total = chunks.reduce((a, c) => a + Math.max(c.length, 4), 0);
   let acc = 0;
   let cur = chunks[chunks.length - 1];
+  let end = durationInFrames;
   for (const c of chunks) {
-    const end = acc + (Math.max(c.length, 4) / total) * durationInFrames;
-    if (f < end) {
+    const e = acc + (Math.max(c.length, 4) / total) * durationInFrames;
+    if (f < e) {
       cur = c;
+      end = e;
       break;
     }
-    acc = end;
+    acc = e;
   }
   if (!cur) return null;
+  const start = f < end ? acc : end;
+  const prog = Math.min(1, Math.max(0, (f - start) / Math.max(1, end - start)));
+  const words = cur.split(" ");
+  const wt = words.reduce((a, w) => a + w.length, 0) || 1;
+  let done = 0;
   return (
-    <div style={{position: "absolute", left: 0, right: 0, bottom: 44, display: "flex", justifyContent: "center", zIndex: 60}}>
-      <div style={{display: "flex", alignItems: "center", gap: 18, background: "rgba(255,255,255,0.97)", borderRadius: 12, padding: "14px 34px 14px 22px", boxShadow: "0 8px 26px rgba(0,0,0,0.22)", fontFamily: font}}>
-        <span style={{width: 6, height: 40, background: C.blue, borderRadius: 3}} />
-        <span style={{color: C.ink, fontWeight: 700, fontSize: 42, letterSpacing: -0.5}}>{cur}</span>
+    <div style={{position: "absolute", left: 70, right: 70, bottom: 90, display: "flex", justifyContent: "center", zIndex: 60}}>
+      <div style={{background: "#FFFFFF", borderRadius: 999, padding: "8px 30px", fontFamily: "PretendardSub, " + font, fontWeight: 700, fontSize: 58, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: -0.5}}>
+        {words.map((w, i) => {
+          const a = done / wt;
+          done += w.length;
+          const b = done / wt;
+          const fill = Math.min(1, Math.max(0, (prog - a) / Math.max(0.0001, b - a)));
+          return (
+            <React.Fragment key={i}>
+              {i > 0 ? " " : ""}
+              <span style={{backgroundImage: `linear-gradient(90deg, ${SUB_BLUE} ${fill * 100}%, ${SUB_NAVY} ${fill * 100}%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent"}}>{w}</span>
+            </React.Fragment>
+          );
+        })}
       </div>
     </div>
   );

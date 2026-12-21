@@ -14,6 +14,7 @@ export type Scene = {
     | "checklist" // 번호 목록(01·02·03) + 사진
     | "summary" // 5개 제품 한 줄 정리 표(현재 줄 강조)
     | "cta" // 설명란·고정댓글 링크 / 구독 안내
+    | "linkcta" // 할인 쿠폰·최저가 링크는 설명란·고정 댓글에(휴대폰 + 왼쪽 글 순서 등장) — images·phoneTitle 사용
     | "model3d"; // 코드로 모델링한 3D 제품(돌려 보기·분해·열판 vs IH·고압/무압·기압 비교)
   bg?: "white" | "blue" | "black" | "stage";
   audio?: string; // public 기준 경로 (audio/001.wav)
@@ -23,6 +24,8 @@ export type Scene = {
   media?: string; // 사진(png/jpg/webp) 또는 영상(mp4/webm) — public 기준 경로
   media2?: string; // 두 번째 사진/영상(vs·footage 분할)
   start?: number; // 영상 소스 시작 초
+  images?: string[]; // linkcta 휴대폰 속 제품 사진
+  phoneTitle?: string; // linkcta 휴대폰 맨 위 제목
   rate?: number; // 영상 재생 속도(후킹 클립을 내레이션 길이에 맞출 때, 예 0.92)
   start2?: number;
   title?: string; // 큰 제목. [[강조]] 는 파랑(어두운 배경에선 노랑) 강조
