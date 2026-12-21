@@ -64,6 +64,7 @@ def main():
         (out / "stills").mkdir(exist_ok=True)
         for fr in a.still.split(","):
             subprocess.run([NPX, "remotion", "still", str(b), "ShopLong", str(out / "stills" / ("f%s.png" % fr)), "--frame=%s" % fr, "--log=error"], cwd=REMOTION_DIR, check=True, shell=True)
+        shutil.rmtree(b, ignore_errors=True)
         print("정지 화면 →", out / "stills")
         return
     final = out / ("test.mp4" if a.frames else "final.mp4")
@@ -73,6 +74,7 @@ def main():
     subprocess.run(cmd, cwd=REMOTION_DIR, check=True, shell=True)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(final), "-vf", "freezedetect=n=0.003:d=1.0", "-map", "0:v", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     fr = re.findall(r"freeze_start: ([\d.]+)", r.stderr)
+    shutil.rmtree(b, ignore_errors=True)  # 묶음(OUT 복사본)은 지운다 — 남으면 배포 ZIP 에 작업 파일이 섞임
     print("완성:", final)
     print("1초 이상 멈춘 곳: %d곳 %s" % (len(fr), ", ".join("%.1f초" % float(x) for x in fr[:20])))
 
