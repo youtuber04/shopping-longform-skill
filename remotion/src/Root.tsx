@@ -1,9 +1,10 @@
 import React from "react";
-import {AbsoluteFill, Audio, Composition, Sequence, interpolate, staticFile, useCurrentFrame} from "remotion";
+import {AbsoluteFill, Audio, Composition, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from "remotion";
 import props from "./props.json";
 import {Props, Scene} from "./types";
 import {LAYOUTS} from "./layouts/Layouts";
 import {Badge, Caption} from "./parts";
+import {isDark} from "./theme";
 
 const P = props as unknown as Props;
 const FPS = P.fps || 30;
@@ -13,10 +14,23 @@ const frames = (s: Scene) => Math.max(1, Math.round((s.dur || 2) * FPS));
 const SceneView: React.FC<{s: Scene}> = ({s}) => {
   const f = useCurrentFrame();
   const L = LAYOUTS[s.layout] || LAYOUTS.footage;
+  const {durationInFrames} = useVideoConfig();
   const o = interpolate(f, [0, 4], [0.6, 1], {extrapolateRight: "clamp"});
+  // 정지 화면 0 관문: 카드만 있는 장면도 계속 천천히 다가가며 살짝 흐르게(1초 이상 멈춤 방지)
+  const k = interpolate(f, [0, durationInFrames], [1.0, 1.045]);
+  const dx = interpolate(f, [0, durationInFrames], [0, s.id && Number(s.id) % 2 ? -14 : 14]);
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <L s={s} />
+      <AbsoluteFill style={{transform: `scale(${k}) translateX(${dx}px)`}}>
+        <L s={s} />
+      </AbsoluteFill>
+      {/* 흐르는 빛: 단색 배경 카드 장면도 화면이 계속 바뀌게(정지 화면 0 관문) */}
+      {["title", "vs", "summary", "cons", "cta", "price"].includes(s.layout) ? (
+        <AbsoluteFill style={{pointerEvents: "none", mixBlendMode: isDark(s.bg || (s.layout === "summary" || s.layout === "cta" ? "black" : "white")) ? "soft-light" : "multiply"}}>
+          {/* 어두운 배경 = 흰 빛(soft-light), 밝은 배경 = 옅은 파란 빛(multiply) — 흰 배경에선 흰 빛이 안 보여 멈춤으로 잡혔음 */}
+          <div style={{position: "absolute", top: -200, width: 1100, height: 1500, left: interpolate(f, [0, durationInFrames], [-900, 1900]), background: isDark(s.bg || (s.layout === "summary" || s.layout === "cta" ? "black" : "white")) ? "radial-gradient(closest-side, rgba(255,255,255,0.55), rgba(255,255,255,0))" : "radial-gradient(closest-side, rgba(120,160,255,0.22), rgba(120,160,255,0))", transform: "rotate(18deg)"}} />
+        </AbsoluteFill>
+      ) : null}
       <Badge badge={s.badge} />
       <Caption text={s.caption} />
       {s.audio ? <Audio src={staticFile(s.audio)} /> : null}

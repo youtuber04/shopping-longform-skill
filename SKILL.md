@@ -82,10 +82,22 @@ VS 영상이면 `references/reference_analysis.md` 6장의 VS 대본 순서를 �
 3. 6초 간격 장면 시트(`ffmpeg -vf fps=1/6,scale=480:-1,tile=6x5`)로 눈으로 확인하고 장면별 `media`/`start` 를 넣는다. 한 소스의 같은 구간 반복 금지.
 4. 배경음악: 저작권 없는 밝은 곡(`OUT/audio/bgm.mp3`, `bgmVolume` 0.05~0.07). 계속 깔리는 바람·환경음 효과음 금지.
 
+
+### 4-1. 코드로 만든 3D 제품 장면 (2026-12-21 사용자 지시 — 중간중간 삽입)
+- Three.js + @remotion/three 로 제품을 **코드로만 모델링**(사진·영상 소스 없음): `remotion/src/layouts/Model3D.tsx`.
+- layout `model3d` + `model3d: {mode, cooker, cooker2?, cover?, high?, low?}`
+  - `spin` 돌려 보기(+왼쪽 칩 items) / `explode` 뚜껑 열림·내솥(·`cover:true` 분리형 커버) 빠져나옴 / `heat` 열판 vs IH 두 대 투명 단면(left/right 글) / `pressure` 고압→무압 다이얼+김 / `gauge` 두 대 기압 비교(left/right 글)
+  - 색·모양은 `COOKERS` 에 제품별로 추가(사진 보고 body·band·top·display 색, shape round/egg/cyl, pot coat/steel). 새 카테고리(에어프라이어·가습기 등)는 같은 방식으로 옆모습 점(PROFILES)만 새로 만든다.
+- 배정: 영상 전체의 약 10%(10분에 10~12장면). 공식 영상이 없는 제품, 방식 설명(열판 vs IH, 고압·무압), 내솥·커버·분리 구조 설명 문장에 쓴다. 화면 오른쪽 아래에 「3D 이해를 돕기 위한 그래픽 · 실제 제품과 다를 수 있음」 자동 표기.
+- 렌더 설정: remotion.config.ts 의 `setChromiumOpenGlRenderer("angle")` 필수(없으면 3D 가 검게 나옴).
+
 ## 5. 내레이션
 `python scripts/tts_scenes.py OUT` (기본 목소리 **Kore 여성**, 돈벌자 관리자 구글 TTS) → `audio/001.wav…`, 각 장면 `dur` 자동 기록(문장 뒤 0.25초 쉼). 전체 길이가 10분 미만이면 대본을 늘린다.
 
 ## 6. 렌더·검수
+0. `python scripts/fix_sources.py OUT` — 소스 끝 넘침·같은 구간 중복 자동 보정(바뀐 장면은 다시 눈으로 확인).
+   공식 광고 속 **배우·발표자 얼굴, 전화번호 자막** 구간은 쓰지 않는다(제품·밥·손만 나오는 구간).
+   시험 렌더: `python scripts/render.py OUT --frames 0-1200` → OUT/test.mp4 (지우고 본 렌더 — OUT 폴더째 묶이므로 큰 파일은 남기지 말 것)
 1. `python scripts/render.py OUT --still 60,3000,9000,15000` → 정지 화면을 Read 로 직접 본다(글 넘침·겹침·빈 화면).
 2. `python scripts/render.py OUT` → `OUT/final.mp4`. **1초 이상 멈춘 곳 0곳**이어야 한다(있으면 그 장면 media 교체).
 3. 6초 간격 시트로 전체 훑기 + 시작·중간·끝 10초씩 소리 확인(내레이션·배경음 크기).
@@ -100,6 +112,12 @@ VS 영상이면 `references/reference_analysis.md` 6장의 VS 대본 순서를 �
    - 일부공개 영상에 댓글이 막히면(`comment_error`) 공개 전환 뒤 `--comment-only <영상id>`.
 3. **댓글 고정**: 유튜브 API 에는 고정 기능이 없다. Claude in Chrome(또는 내장 브라우저, 사용자가 그 채널로 로그인된 상태)으로 영상 페이지를 열어 내 댓글의 ⋮ → **고정** → 확인. 로그인 화면이 나오면 사용자에게 로그인해 달라고 하고 기다린다.
 4. 보고(한국어): 영상 주소, 길이, 제품 5개·가격, 네이버/쿠팡 링크 개수, 댓글 고정 여부, 멈춤 0곳 확인 결과.
+
+## 첫 제작 교훈 (2026-12-21 쿠쿠 vs 쿠첸 밥솥)
+- 상품명만 보고 방식을 단정하지 말 것: 「트윈프레셔 더 라이트」는 IH 가 아니라 열판, 「Full Stainless」는 내솥이 아니라 분리형 커버였다 → 모델명으로 사양표 확인 후 대본.
+- 같은 주제를 기준 채널이 이미 만들었으면 구도를 바꾼다(4개 추천 → 가격대별 3라운드 대결 6개).
+- 카드만 있는 장면은 1초 넘게 멈춘 화면으로 잡힌다 → Root.tsx 가 모든 장면을 천천히 다가가게 하고, 단색 배경 카드(title·vs·summary·cons·cta·price)엔 흐르는 빛을 깐다(지우지 말 것). 130곳 → 14곳 → 0곳.
+- 네이버 브랜드커넥트는 Claude in Chrome 에서 막힌 사이트였다 → 쇼핑커넥트 링크는 사용자가 발급해 naver_links.json 에 넣으면 `yt_upload.py OUT --update-meta <영상id>` 로 나중에 추가.
 
 ## 하지 말 것
 - AI 생성 제품 이미지, 다른 리뷰어 영상·얼굴, 확인 안 된 수치, 가격 단정("최저가 보장").

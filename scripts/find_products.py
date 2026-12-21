@@ -21,6 +21,16 @@ from _common import save
 from coupang_api import deeplink, search
 
 
+def product_page(url: str) -> str:
+    """검색 결과 추적 주소(link.coupang.com/re/AFFSDP?pageKey=…) → 딥링크가 받는 상품 페이지 주소"""
+    import urllib.parse as up
+    q = dict(up.parse_qsl(up.urlparse(url).query))
+    if q.get("pageKey"):
+        extra = {k: q[k] for k in ("itemId", "vendorItemId") if q.get(k)}
+        return "https://www.coupang.com/vp/products/%s%s" % (q["pageKey"], ("?" + up.urlencode(extra)) if extra else "")
+    return url
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -47,7 +57,7 @@ def main():
                 cheap += 1
                 continue
             rows.append({"query": q, "productId": pid, "name": it.get("productName"), "price": price,
-                         "rocket": it.get("isRocket"), "url": it.get("productUrl"), "image": it.get("productImage"),
+                         "rocket": it.get("isRocket"), "url": product_page(it.get("productUrl") or ""), "image": it.get("productImage"),
                          "category": it.get("categoryName")})
         time.sleep(1.2)
 

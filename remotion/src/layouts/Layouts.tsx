@@ -4,6 +4,7 @@ import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from "remoti
 import {Scene} from "../types";
 import {BG, C, font, isDark} from "../theme";
 import {Card, Chip, Hi, Mark, Media, Pop} from "../parts";
+import {Model3D} from "./Model3D";
 
 const stepDelay = (i: number, n: number, durF: number) => Math.min(8 + i * 10, Math.max(8, (durF * 0.6 * i) / Math.max(n, 1)));
 
@@ -154,12 +155,12 @@ export const Vs: React.FC<{s: Scene}> = ({s}) => {
   const side = (d: Scene["left"], good: boolean, delay: number) =>
     d ? (
       <Pop delay={delay} style={{flex: 1}}>
-        <Card dark={dark} style={{height: 700, padding: 36, display: "flex", flexDirection: "column", alignItems: "center", gap: 24, fontFamily: font, border: good ? `4px solid ${C.blue}` : undefined}}>
-          <div style={{fontWeight: 900, fontSize: 46, color: dark ? C.white : C.ink, textAlign: "center"}}>{d.title}</div>
-          <Mark ok={good} />
+        <Card dark={dark} style={{height: d.media ? 700 : 460, marginTop: d.media ? 0 : 120, padding: 36, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: d.media ? "flex-start" : "center", gap: d.media ? 24 : 34, fontFamily: font, border: good ? `4px solid ${C.blue}` : undefined}}>
+          <div style={{fontWeight: 900, fontSize: d.media ? 46 : 58, color: dark ? C.white : C.ink, textAlign: "center", lineHeight: 1.2}}>{d.title}</div>
+          <Mark ok={good} size={d.media ? 56 : 72} />
           {d.media ? <Media src={d.media} fit="contain" zoom={false} style={{width: "100%", height: 300}} /> : null}
           {(d.items || []).map((it, i) => (
-            <div key={i} style={{fontSize: 32, fontWeight: 700, color: good ? C.blue : dark ? "#FFB3B3" : C.red}}>{it.text}</div>
+            <div key={i} style={{fontSize: d.media ? 34 : 44, fontWeight: 900, color: good ? C.blue : dark ? "#FFB3B3" : C.red, textAlign: "center"}}>{it.text}</div>
           ))}
         </Card>
       </Pop>
@@ -330,4 +331,5 @@ export const LAYOUTS: Record<string, React.FC<{s: Scene}>> = {
   checklist: Checklist,
   summary: Summary,
   cta: Cta,
+  model3d: Model3D, // 코드로 만든 3D 제품 장면
 };

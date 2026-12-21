@@ -13,7 +13,8 @@ export type Scene = {
     | "cons" // 「솔직히 아쉬운 점」 + 목록 + 제품
     | "checklist" // 번호 목록(01·02·03) + 사진
     | "summary" // 5개 제품 한 줄 정리 표(현재 줄 강조)
-    | "cta"; // 설명란·고정댓글 링크 / 구독 안내
+    | "cta" // 설명란·고정댓글 링크 / 구독 안내
+    | "model3d"; // 코드로 모델링한 3D 제품(돌려 보기·분해·열판 vs IH·고압/무압·기압 비교)
   bg?: "white" | "blue" | "black" | "stage";
   audio?: string; // public 기준 경로 (audio/001.wav)
   dur: number; // 초 (tts_scenes.py 가 채움)
@@ -31,6 +32,7 @@ export type Scene = {
   price?: string; // "23만 원대"
   chips?: {text: string; x: number; y: number}[]; // footage 위 떠 있는 칩(x,y = 0~1)
   active?: number; // summary 에서 강조할 줄(0부터)
+  model3d?: {mode: "spin" | "explode" | "heat" | "pressure" | "gauge"; cooker?: string | object; cooker2?: string | object; cover?: boolean; high?: string; low?: string};
 };
 
 export type Props = {

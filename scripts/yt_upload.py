@@ -80,6 +80,7 @@ def main():
     ap.add_argument("--thumbnail", default=None)
     ap.add_argument("--category", default="26", help="26=노하우/스타일, 22=인물/블로그")
     ap.add_argument("--comment-only", default=None, help="이미 올린 영상 id 에 댓글만")
+    ap.add_argument("--update-meta", default=None, help="이미 올린 영상 id 의 설명란을 upload/description.txt 로 바꾸고 링크 댓글 다시 달기")
     a = ap.parse_args()
     if not a.channel:
         raise SystemExit("--channel 을 주거나 ~/.claude/shoplong.env 에 SHOPLONG_CHANNEL=<채널 이름> 을 넣으세요.")
@@ -95,6 +96,14 @@ def main():
         return
     out = Path(a.out).resolve()
     up = out / "upload"
+    if a.update_meta:  # 네이버 링크를 나중에 받았을 때: make_meta.py 다시 → 설명란만 바꾸고 새 링크 댓글 달기
+        v = y.videos().list(part="snippet", id=a.update_meta).execute()["items"][0]
+        sn = v["snippet"]
+        sn["description"] = (up / "description.txt").read_text(encoding="utf-8")
+        y.videos().update(part="snippet", body={"id": a.update_meta, "snippet": {k: sn[k] for k in ("title", "description", "tags", "categoryId") if k in sn}}).execute()
+        cid = post_comment(y, a.update_meta, (up / "pinned_comment.txt").read_text(encoding="utf-8"))
+        print("설명란 갱신 + 새 링크 댓글:", cid, "→ 브라우저에서 새 댓글을 고정하고 옛 댓글은 지우세요")
+        return
     if a.comment_only:
         cid = post_comment(y, a.comment_only, (up / "pinned_comment.txt").read_text(encoding="utf-8"))
         print("댓글 달림:", cid)
