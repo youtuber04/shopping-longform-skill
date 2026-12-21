@@ -151,7 +151,7 @@ VS 영상이면 `references/reference_analysis.md` 6장의 VS 대본 순서를 �
 2. `python scripts/yt_upload.py OUT --privacy unlisted` (채널은 SHOPLONG_CHANNEL, 다르면 `--channel <이름>`)
    - 업로드 + 썸네일 + 유료 광고 포함 표시 + **링크 댓글 자동 작성**.
    - 일부공개 영상에 댓글이 막히면(`comment_error`) 공개 전환 뒤 `--comment-only <영상id>`.
-3. **댓글 고정**: 유튜브 API 에는 고정 기능이 없다. Claude in Chrome(또는 내장 브라우저, 사용자가 그 채널로 로그인된 상태)으로 영상 페이지를 열어 내 댓글의 ⋮ → **고정** → 확인. 로그인 화면이 나오면 사용자에게 로그인해 달라고 하고 기다린다.
+3. **댓글 고정은 Claude 가 자동으로 한다(2026-12-21 사용자 지시 — 사용자에게 미루지 말 것)**: 유튜브 API 에는 고정 기능이 없다. Claude in Chrome 으로 `https://studio.youtube.com/video/<영상id>/comments` 또는 영상 페이지를 열어 내 링크 댓글의 ⋮ → **고정** → 확인. 그 채널 계정은 크롬 `channel_switcher?authuser=0..4` 에서 찾는다. 로그인 화면이 나오면 사용자에게 로그인해 달라고 하고 기다린다.
 4. 보고(한국어): 영상 주소, 길이, 제품 5개·가격, 네이버/쿠팡 링크 개수, 댓글 고정 여부, 멈춤 0곳 확인 결과.
 
 ## 첫 제작 교훈 (2026-12-21 쿠쿠 vs 쿠첸 밥솥)
