@@ -4,6 +4,7 @@ export type Item = {text: string; sub?: string; icon?: string; ok?: boolean; pri
 export type Scene = {
   id: number | string;
   layout:
+    | "spotlight" | "lineup" | "switches" | "meter"
     | "footage" // 화면 가득 실사(공식 광고·사용 장면) + 떠 있는 칩
     | "hero" // 따뜻한 무대 조명 위 제품 + 위 제목 알약 + 왼쪽 칩 목록
     | "title" // 큰 제목(강조 단어 파랑) + 아이콘 상자들

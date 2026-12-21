@@ -1,3 +1,4 @@
+import {BuyingGuide} from "./BuyingGuide";
 // 기준 영상에서 뽑은 화면 틀 10가지. 모든 글은 scenes.json 에서 온다.
 import React from "react";
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from "remotion";
@@ -323,6 +324,7 @@ export const Cta: React.FC<{s: Scene}> = ({s}) => {
 };
 
 export const LAYOUTS: Record<string, React.FC<{s: Scene}>> = {
+  spotlight: BuyingGuide, lineup: BuyingGuide, switches: BuyingGuide, meter: BuyingGuide,
   footage: Footage,
   hero: Hero,
   title: TitleLayout,
