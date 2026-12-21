@@ -21,7 +21,7 @@ export const Pop: React.FC<{delay?: number; style?: React.CSSProperties; childre
 const isVideo = (s?: string) => !!s && /\.(mp4|webm|mov|mkv)$/i.test(s);
 
 // 사진은 천천히 확대(켄번스), 영상은 소리 없이 재생
-export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "contain"; style?: React.CSSProperties; zoom?: boolean}> = ({src, start = 0, fit = "cover", style, zoom = true}) => {
+export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "contain"; style?: React.CSSProperties; zoom?: boolean; rate?: number}> = ({src, start = 0, fit = "cover", style, zoom = true, rate = 1}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   if (!src) return null;
@@ -30,7 +30,7 @@ export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "con
   return (
     <div style={{overflow: "hidden", ...style}}>
       {isVideo(src) ? (
-        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * fps)} muted style={common} />
+        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * fps)} playbackRate={rate} muted style={common} />
       ) : (
         <Img src={staticFile(src)} style={common} />
       )}
@@ -110,7 +110,7 @@ export const splitCaption = (s: string, max = 20): string[] => {
 export const Caption: React.FC<{text: string}> = ({text}) => {
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const chunks = splitCaption(text);
+  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, "")); // 자막에는 강조 표시([[ ]])를 빼고 보여 준다
   const total = chunks.reduce((a, c) => a + Math.max(c.length, 4), 0);
   let acc = 0;
   let cur = chunks[chunks.length - 1];

@@ -33,7 +33,7 @@ export const Footage: React.FC<{s: Scene}> = ({s}) => (
         <Media src={s.media2} start={s.start2} style={{flex: 1}} />
       </div>
     ) : (
-      <Media src={s.media} start={s.start} style={{width: "100%", height: "100%"}} />
+      <Media src={s.media} start={s.start} rate={s.rate} style={{width: "100%", height: "100%"}} />
     )}
     {(s.chips || []).map((c, i) => (
       <Pop key={i} delay={6 + i * 9} style={{position: "absolute", left: `${c.x * 100}%`, top: `${c.y * 100}%`}}>

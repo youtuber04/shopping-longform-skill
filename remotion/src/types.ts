@@ -23,6 +23,7 @@ export type Scene = {
   media?: string; // 사진(png/jpg/webp) 또는 영상(mp4/webm) — public 기준 경로
   media2?: string; // 두 번째 사진/영상(vs·footage 분할)
   start?: number; // 영상 소스 시작 초
+  rate?: number; // 영상 재생 속도(후킹 클립을 내레이션 길이에 맞출 때, 예 0.92)
   start2?: number;
   title?: string; // 큰 제목. [[강조]] 는 파랑(어두운 배경에선 노랑) 강조
   kicker?: string; // 제목 위 작은 알약
