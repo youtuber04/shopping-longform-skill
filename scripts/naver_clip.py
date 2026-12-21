@@ -38,7 +38,7 @@ def main():
     root = tk.Tk()
     root.title("쇼핑커넥트 링크 받기")
     root.attributes("-topmost", True)
-    root.geometry("520x220+40+40")
+    root.geometry("540x280+40+40")
     head = tk.Label(root, font=("맑은 고딕", 11), fg="#1F6BFF")
     head.pack(pady=(14, 2))
     name = tk.Label(root, font=("맑은 고딕", 12, "bold"), wraplength=430)
@@ -47,6 +47,17 @@ def main():
     model.pack(pady=2)
     tip = tk.Label(root, font=("맑은 고딕", 9), fg="#666", text="상품명이 복사돼 있어요 → 검색창에 Ctrl+V → [링크 발급] → [복사]")
     tip.pack()
+    have = tk.Label(root, font=("맑은 고딕", 9, "bold"))
+    have.pack()
+
+    def key(p):
+        return p["model"] or p["name"]
+
+    def link_of(p):
+        return next((g["url"] for g in got if key(g) == key(p)), None)
+
+    def save():
+        prog.write_text(json.dumps({"i": state["i"], "got": got}, ensure_ascii=False), encoding="utf-8")
 
     def copy(text):
         root.clipboard_clear()
@@ -70,14 +81,27 @@ def main():
         head.config(text=f"{i + 1} / {len(products)} 번째 제품")
         name.config(text=p["name"])
         model.config(text="모델명 " + (p["model"] or "없음") + " (제품이 맞는지 볼 때 참고)")
+        u = link_of(p)
+        have.config(text=("받은 링크: " + u) if u else "아직 링크 없음", fg="#1A8F3C" if u else "#999")
+        prev_btn.config(state="normal" if i > 0 else "disabled")
         copy(term(p, "name"))
 
-    def advance(url=None):
+    def advance(url=None, skip=False):
+        p = products[state["i"]]
+        if url or skip:
+            # 같은 제품을 다시 받으면 덮어쓰기, [없음]이면 지우기
+            got[:] = [g for g in got if key(g) != key(p)]
         if url:
-            got.append({**products[state["i"]], "url": url})
+            got.append({**p, "url": url})
             root.bell()
         state["i"] += 1
-        prog.write_text(json.dumps({"i": state["i"], "got": got}, ensure_ascii=False), encoding="utf-8")
+        save()
+        show()
+
+    def go(step):
+        # ◀ 이전 / 다음 ▶ — 받은 링크는 그대로 두고 제품만 옮긴다
+        state["i"] = max(0, min(len(products), state["i"] + step))
+        save()
         show()
 
     def poll():
@@ -107,13 +131,18 @@ def main():
             prog.unlink(missing_ok=True)
         root.destroy()
 
+    nav = tk.Frame(root)
+    nav.pack(pady=(6, 0))
+    prev_btn = tk.Button(nav, text="◀ 이전 제품", width=12, command=lambda: go(-1))
+    prev_btn.pack(side="left", padx=6)
+    tk.Button(nav, text="다음 제품 ▶", width=12, command=lambda: go(1)).pack(side="left", padx=6)
     row = tk.Frame(root)
-    row.pack(pady=8)
+    row.pack(pady=6)
     cur = lambda: products[min(state["i"], len(products) - 1)]
     tk.Button(row, text="상품명 복사", command=lambda: copy(term(cur(), "name"))).pack(side="left", padx=3)
     tk.Button(row, text="짧게 복사(앞 두 단어)", command=lambda: copy(term(cur(), "short"))).pack(side="left", padx=3)
     tk.Button(row, text="모델명 복사", command=lambda: copy(term(cur(), "model"))).pack(side="left", padx=3)
-    tk.Button(row, text="없음(건너뛰기)", command=lambda: advance(None)).pack(side="left", padx=3)
+    tk.Button(row, text="없음(건너뛰기)", command=lambda: advance(None, skip=True)).pack(side="left", padx=3)
     root.protocol("WM_DELETE_WINDOW", finish)
     show()
     root.after(400, poll)
