@@ -40,9 +40,85 @@ const Look: React.FC<{y: number}> = ({y}) => {
   return null;
 };
 
+// 스튜디오 반사판과 접지 그림자를 외부 파일 없이 생성한다.
+function texture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  draw(canvas.getContext("2d")!);
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+const Studio = () => {
+  const {scene} = useThree();
+  const env = useMemo(() => texture(512, 256, ctx => {
+    const g = ctx.createLinearGradient(0, 0, 0, 256);
+    ["#e6ebf4", "#8390a4", "#262a34", "#a9aeb7", "#2b2c31"].forEach((c,i)=>g.addColorStop(i/4,c));
+    ctx.fillStyle = g; ctx.fillRect(0,0,512,256);
+    for (const [x,w,top,h] of [[20,58,30,133],[86,5,36,120],[164,84,58,75],[308,16,22,146],[335,4,26,140],[446,34,55,86]]) {
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x,top,w,h);
+    }
+  }), []);
+  env.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = env;
+  scene.environmentIntensity = 0.88;
+  return null;
+};
+
+function ring(r: number, y: number, size: number, color: string, metal=0.82) {
+  return <mesh position={[0,y,0]} rotation={[Math.PI/2,0,0]}>
+    <torusGeometry args={[r,size,8,96]} />
+    <meshStandardMaterial color={color} metalness={metal} roughness={0.21} />
+  </mesh>;
+}
+
+const Cover = () => <>
+  <mesh><cylinderGeometry args={[0.8,0.8,0.04,80]}/>
+    <meshStandardMaterial color="#c8cbd0" metalness={0.91} roughness={0.28}/></mesh>
+  {[-1,1].map(side => <group key={side} rotation={[side===1 ? 0 : Math.PI,0,0]}>
+    {ring(.756,.02,.036,"#464850",.15)}
+    {ring(.68,.021,.012,"#f9fafc")}
+    {ring(.56,.022,.01,"#a7acb3")}
+    {ring(.24,.022,.019,"#f2f3f5")}
+    {ring(.098,.035,.035,"#555861",.25)}
+    {Array.from({length:20},(_,k)=><mesh key={k} position={[.415*Math.cos(k*Math.PI/10),.02,.415*Math.sin(k*Math.PI/10)]}>
+      <cylinderGeometry args={[.015,.015,.004,8]}/><meshStandardMaterial color="#22252b"/>
+    </mesh>)}
+  </group>)}
+</>;
+
+const Details: React.FC<{c:Cooker}> = ({c}) => {
+  const display = useMemo(()=>texture(512,256,ctx=>{
+    const g=ctx.createLinearGradient(0,0,60,256);
+    g.addColorStop(0,"#454952");g.addColorStop(.5,"#191d24");g.addColorStop(1,"#07090e");
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(1,1,510,254,46);ctx.fill();
+    ctx.strokeStyle="#aab0bc";ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle=c.display;ctx.shadowColor=c.display;ctx.shadowBlur=10;
+    ctx.font="bold 86px monospace";ctx.textAlign="center";ctx.fillText("12:00",256,119);
+    ctx.shadowBlur=0;ctx.fillStyle="#caced6";
+    for(let x=96;x<490;x+=80){ctx.beginPath();ctx.arc(x,188,17,0,Math.PI*2);ctx.stroke();ctx.fillRect(x-7,187,14,2)}
+    ctx.fillRect(326,181,2,14);
+  }),[c.display]);
+  return <>
+    <mesh position={[0,.7,c.shape==="egg"?1.065:c.shape==="round"?1.025:1.015]} rotation={[-.035,0,0]}>
+      <planeGeometry args={[.55,.275]}/><meshBasicMaterial map={display} transparent toneMapped={false}/>
+    </mesh>
+    {ring(c.shape==="cyl" ? .97:.95,1.15,.012,"#34383f",.28)}
+    {ring(.905,1.326,.012,"#dadfe6")}
+    {ring(.88,1.294,.032,"#35373d",.18)}
+    <mesh position={[0,.009,0]}><cylinderGeometry args={[.72,.68,.074,72]}/><meshStandardMaterial color="#181b22" roughness={.58}/></mesh>
+  </>;
+};
+
 // 밥솥 한 대
 const CookerMesh: React.FC<{c: Cooker; open?: number; potUp?: number; coverUp?: number; ghost?: boolean; heat?: "plate" | "ih" | null; glow?: number; dial?: number; steam?: number; x?: number; rotY?: number}> = ({c, open = 0, potUp = 0, coverUp = 0, ghost, heat, glow = 0, dial = 0, steam = 0, x = 0, rotY = 0}) => {
   const f = useCurrentFrame();
+  const soft = useMemo(()=>texture(128,128,ctx=>{
+    const g=ctx.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,"#fff");g.addColorStop(.42,"#ffffffa0");g.addColorStop(.72,"#ffffff12");g.addColorStop(1,"#ffffff00");
+    ctx.fillStyle=g;ctx.fillRect(0,0,128,128);
+  }),[]);
   const body = useMemo(() => lathe(PROFILES[c.shape || "round"]), [c.shape]);
   const band = useMemo(() => lathe([[0.95, 1.15], [0.94, 1.25], [0.9, 1.33]]), []);
   const lid = useMemo(() => lathe([[0.9, 0], [0.88, 0.12], [0.75, 0.26], [0.45, 0.33], [0, 0.35]]), []);
@@ -55,17 +131,19 @@ const CookerMesh: React.FC<{c: Cooker; open?: number; potUp?: number; coverUp?: 
       <mesh geometry={band}>
         <meshStandardMaterial color={c.band} roughness={0.25} metalness={0.55} transparent={!!ghost} opacity={ghost ? 0.2 : 1} />
       </mesh>
-      {/* 앞면 표시창 */}
-      {!ghost ? (
-        <mesh position={[0, 0.72, 1.03]}>
-          <planeGeometry args={[0.3, 0.16]} />
-          <meshStandardMaterial color="#141519" emissive={c.display} emissiveIntensity={0.18} roughness={0.2} />
-        </mesh>
-      ) : null}
-      {/* 내솥 */}
-      <mesh geometry={pot} position={[potUp * 1.85, potUp * 0.2, potUp * 0.3]}>
-        <meshStandardMaterial color={steel ? "#EEF1F4" : "#26272B"} metalness={steel ? 0.45 : 0.25} roughness={steel ? 0.28 : 0.45} emissive={steel ? "#5A6470" : "#000000"} emissiveIntensity={steel ? 0.25 : 0} side={THREE.DoubleSide} />
+      {!ghost ? <Details c={c}/> : null}
+      <mesh position={[0,-.031,0]} rotation={[-Math.PI/2,0,0]}>
+        <planeGeometry args={[3.6,3.6]}/><meshBasicMaterial map={soft} color="#09101f" transparent opacity={.82} depthWrite={false}/>
       </mesh>
+      {!ghost && open > 0 && <mesh position={[0,.67,0]}><cylinderGeometry args={[.872,.85,1.26,80]}/><meshStandardMaterial color="#282a30" side={THREE.BackSide} roughness={.63}/></mesh>}
+      <group position={[potUp*1.8, .18*potUp + 1.32*Math.sin(Math.min(1,potUp/1.15)*Math.PI),0]}>
+        <mesh geometry={pot}>
+          <meshStandardMaterial color={steel ? "#dde1e6" : "#323339"} metalness={steel ? .92 : .52} roughness={steel ? .24 : .42} side={THREE.DoubleSide} />
+        </mesh>
+        {ring(.86,1.24,.018,"#c3c5ca")}
+        {ring(.822,1.185,.009,"#8d9099")}
+        {steel ? <mesh position={[0,.65,0]}><cylinderGeometry args={[.81,.79,1.1,96,1,true]}/><meshStandardMaterial color="#292b30" side={THREE.BackSide}/></mesh> : null}
+      </group>
       {/* 가열 방식 */}
       {heat === "plate" ? (
         <mesh position={[0, 0.07, 0]}>
@@ -90,7 +168,7 @@ const CookerMesh: React.FC<{c: Cooker; open?: number; potUp?: number; coverUp?: 
           ))
         : null}
       {/* 뚜껑(뒤쪽 경첩) + 분리형 커버 */}
-      <group position={[0, 1.33, -0.88]} rotation={[-open * 0.85, 0, 0]}>
+      <group position={[0, 1.33, -0.88]} rotation={[-open * 1.29, 0, 0]}>
         <group position={[0, 0, 0.88]}>
           <mesh geometry={lid}>
             <meshStandardMaterial color={c.top} roughness={0.3} metalness={0.15} transparent={!!ghost} opacity={ghost ? 0.18 : 1} side={THREE.DoubleSide} />
@@ -108,28 +186,23 @@ const CookerMesh: React.FC<{c: Cooker; open?: number; potUp?: number; coverUp?: 
             <cylinderGeometry args={[0.09, 0.1, 0.12, 24]} />
             <meshStandardMaterial color="#8E949C" metalness={0.6} roughness={0.3} />
           </mesh>
-          <mesh position={[0, -0.04, 0]} visible={coverUp === 0}>
-            <cylinderGeometry args={[0.8, 0.8, 0.04, 48]} />
-            <meshStandardMaterial color="#C3C8CF" metalness={0.8} roughness={0.25} />
-          </mesh>
+          <group position={[0,-.04,0]} visible={coverUp===0}><Cover/></group>
         </group>
       </group>
       {/* 빠져나온 커버(별도) */}
       {coverUp > 0 ? (
-        <mesh position={[-2.0 * coverUp, 1.2 + coverUp * 0.6, 0.4]} rotation={[0.9 * coverUp, 0, -0.25 * coverUp]}>
-          <cylinderGeometry args={[0.8, 0.8, 0.04, 48]} />
-          <meshStandardMaterial color="#E3E7EC" metalness={0.45} roughness={0.3} emissive="#7C8794" emissiveIntensity={0.3} side={THREE.DoubleSide} />
-        </mesh>
+        <group position={[-2.0 * coverUp, 1.29 + coverUp * 0.6, 0.4]} rotation={[0.95 * coverUp, 0, -0.25 * coverUp]}>
+          <Cover/>
+        </group>
       ) : null}
       {/* 김 */}
       {steam > 0
         ? Array.from({length: 14}).map((_, i) => {
             const ph = (f * 0.018 + i / 14) % 1;
             return (
-              <mesh key={"s" + i} position={[Math.sin(i * 2.1 + ph * 3) * 0.1, 1.8 + ph * 1.0, -0.32 + Math.cos(i) * 0.05]} scale={0.05 + ph * 0.15}>
-                <sphereGeometry args={[1, 12, 12]} />
-                <meshStandardMaterial color="#FFFFFF" transparent opacity={(1 - ph) * 0.45 * steam} />
-              </mesh>
+              <sprite key={i} position={[Math.sin(i*2.1+ph*4)*.09,1.8+ph*1.0,-.32+Math.cos(i)*.05]} scale={[.19+ph*.5,.35+ph*.7,1]}>
+                <spriteMaterial map={soft} transparent opacity={Math.sin(Math.PI*ph)*.14*steam} depthWrite={false} />
+              </sprite>
             );
           })
         : null}
@@ -155,10 +228,11 @@ export const Model3D: React.FC<{s: Scene}> = ({s}) => {
 
   return (
     <AbsoluteFill style={{background: BG[s.bg || "blue"]}}>
-      <ThreeCanvas width={width} height={height} camera={{position: [0, mode === "explode" ? 2.4 : 1.6, two ? 7.05 : mode === "explode" ? 7.2 : 4.4], fov: 38}}>
-        <Look y={mode === "explode" ? 1.35 : two ? 0.64 : 0.95} />
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[3, 5, 4]} intensity={1.6} />
+      <ThreeCanvas width={width} height={height} camera={{position: [0, mode === "explode" ? 2.4 : 1.6, two ? 7.05 : mode === "explode" ? 7.6 : 5.22], fov: 38}}>
+        <Look y={mode === "explode" ? 1.48 : two ? 0.64 : 0.88} />
+        <Studio/>
+        <ambientLight intensity={0.26} />
+        <directionalLight position={[3, 5, 4]} intensity={1.18} />
         <directionalLight position={[-4, 2, -3]} intensity={0.8} color="#BFD4FF" />
         <pointLight position={[0, 3, 3]} intensity={0.6} />
         {mode === "spin" ? <CookerMesh c={c1} rotY={spinY} /> : null}

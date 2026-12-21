@@ -10,23 +10,16 @@ const P = props as unknown as Props;
 const FPS = P.fps || 30;
 const frames = (s: Scene) => Math.max(1, Math.round((s.dur || 2) * FPS));
 
-// 장면 사이 짧은 흰 번쩍임 없이, 4프레임 밀어내기 전환
+// 장면 사이 짧은 흰 번쩍임 없이, 4프레임 페이드 전환
 const SceneView: React.FC<{s: Scene}> = ({s}) => {
   const f = useCurrentFrame();
   const L = LAYOUTS[s.layout] || LAYOUTS.footage;
   const {durationInFrames} = useVideoConfig();
   const o = interpolate(f, [0, 4], [0.6, 1], {extrapolateRight: "clamp"});
-  // 기존 hf203.mp4 등의 HyperFrames 소스도 고정 구도로 재생한다.
-  const still = s.layout === "vs" || s.fixedFrame === true ||
-    (s.layout === "footage" && [s.media, s.media2].some(src =>
-      /(?:^|[\\/])(?:hf(?:\d|[-_.])|hyperframes(?:[\\/_.-]|$))/i.test(src || "")));
-  const k = still ? 1 : interpolate(f, [0, durationInFrames], [1.0, 1.045]);
-  const dx = still ? 0 : interpolate(f, [0, durationInFrames], [0, s.id && Number(s.id) % 2 ? -14 : 14]);
+  // 모든 장면은 원래 배율과 위치를 유지한다.
   return (
     <AbsoluteFill style={{opacity: o}}>
-      <AbsoluteFill style={{transform: `scale(${k}) translateX(${dx}px)`}}>
-        <L s={still ? {...s, fixedFrame: true} : s} />
-      </AbsoluteFill>
+      <L s={s} />
       {/* 흐르는 빛: 단색 배경 카드 장면도 화면이 계속 바뀌게(정지 화면 0 관문) */}
       {["title", "vs", "summary", "cons", "cta", "price"].includes(s.layout) ? (
         <AbsoluteFill style={{pointerEvents: "none", mixBlendMode: isDark(s.bg || (s.layout === "summary" || s.layout === "cta" ? "black" : "white")) ? "soft-light" : "multiply"}}>

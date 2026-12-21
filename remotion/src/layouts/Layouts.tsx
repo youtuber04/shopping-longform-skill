@@ -30,11 +30,11 @@ export const Footage: React.FC<{s: Scene}> = ({s}) => (
   <AbsoluteFill style={{background: C.black}}>
     {s.media2 ? (
       <div style={{display: "flex", width: "100%", height: "100%", gap: 6}}>
-        <Media zoom={!s.fixedFrame} src={s.media} start={s.start} style={{flex: 1}} />
-        <Media zoom={!s.fixedFrame} src={s.media2} start={s.start2} style={{flex: 1}} />
+        <Media src={s.media} start={s.start} style={{flex: 1}} />
+        <Media src={s.media2} start={s.start2} style={{flex: 1}} />
       </div>
     ) : (
-      <Media zoom={!s.fixedFrame} src={s.media} start={s.start} rate={s.rate} style={{width: "100%", height: "100%"}} />
+      <Media src={s.media} start={s.start} rate={s.rate} style={{width: "100%", height: "100%"}} />
     )}
     {(s.chips || []).map((c, i) => (
       <Pop key={i} delay={6 + i * 9} style={{position: "absolute", left: `${c.x * 100}%`, top: `${c.y * 100}%`}}>
@@ -58,7 +58,7 @@ export const Hero: React.FC<{s: Scene}> = ({s}) => {
     <AbsoluteFill style={{background: BG.stage}}>
       {/* 바닥 빛 고리 */}
       <div style={{position: "absolute", left: "50%", top: 760, width: 900, height: 170, marginLeft: -450, borderRadius: "50%", border: "6px solid #FFE3B0", boxShadow: `0 0 ${80 * glow}px #FFB45A, inset 0 0 ${60 * glow}px #FFB45A`, opacity: 0.85}} />
-      <Pop from="scale" style={{position: "absolute", left: 660, top: 230, width: 600, height: 600}}>
+      <Pop from="fade" style={{position: "absolute", left: 660, top: 230, width: 600, height: 600}}>
         <Card style={{width: "100%", height: "100%", overflow: "hidden", padding: 30, background: "#FFFFFF"}}>
           <Media src={s.media} start={s.start} fit="contain" style={{width: "100%", height: "100%"}} />
         </Card>
@@ -95,7 +95,7 @@ export const TitleLayout: React.FC<{s: Scene}> = ({s}) => {
     <AbsoluteFill style={{background: BG[s.bg || "white"], alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 60, paddingBottom: 200}}>
       {/* ⛔ 아래 자막 알약을 뺀 화면의 가운데에 오도록 위로 올림(2026-12-21 사용자 지시: 「결론부터 브랜드보다 구성」이 너무 아래) */}
       {s.media ? (
-        <Pop from="scale" style={{width: 520, height: 330}}>
+        <Pop from="fade" style={{width: 520, height: 330}}>
           <Card style={{width: "100%", height: "100%", overflow: "hidden"}}>
             <Media src={s.media} start={s.start} style={{width: "100%", height: "100%"}} />
           </Card>
@@ -131,7 +131,7 @@ export const Features: React.FC<{s: Scene}> = ({s}) => {
       <div style={{position: "absolute", left: 90, top: 150, width: 560, display: "flex", flexDirection: "column", gap: 24}}>
         {s.title ? <Title s={s} size={52} align="left" /> : null}
         {items.map((it, i) => (
-          <Pop key={i} delay={stepDelay(i, items.length, durationInFrames)} from="left">
+          <Pop key={i} delay={stepDelay(i, items.length, durationInFrames)} from="fade">
             <Card style={{padding: "22px 28px", display: "flex", gap: 20, alignItems: "center", fontFamily: font, background: it.tag === "hi" ? C.yellow : C.white}}>
               <div style={{width: 64, height: 64, borderRadius: 18, background: C.blueSoft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 36}}>{it.icon || "✓"}</div>
               <div>
@@ -142,7 +142,7 @@ export const Features: React.FC<{s: Scene}> = ({s}) => {
           </Pop>
         ))}
       </div>
-      <Pop from="right" style={{position: "absolute", right: 80, top: 130, width: 1080, height: 760}}>
+      <Pop from="fade" style={{position: "absolute", right: 80, top: 130, width: 1080, height: 760}}>
         <Card style={{width: "100%", height: "100%", overflow: "hidden", padding: 0}}>
           <Media src={s.media} start={s.start} style={{width: "100%", height: "100%"}} fit={s.media && /\.(png|webp)$/i.test(s.media) ? "contain" : "cover"} />
         </Card>
@@ -160,7 +160,7 @@ export const Vs: React.FC<{s: Scene}> = ({s}) => {
         <Card dark={dark} style={{height: d.media ? 700 : 460, marginTop: d.media ? 0 : 120, padding: 36, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: d.media ? "flex-start" : "center", gap: d.media ? 24 : 34, fontFamily: font, border: good ? `4px solid ${C.blue}` : undefined}}>
           <div style={{fontWeight: 900, fontSize: d.media ? 46 : 58, color: dark ? C.white : C.ink, textAlign: "center", lineHeight: 1.2}}>{d.title}</div>
           <Mark ok={good} size={d.media ? 56 : 72} />
-          {d.media ? <Media src={d.media} fit="contain" zoom={false} style={{width: "100%", height: 300}} /> : null}
+          {d.media ? <Media src={d.media} fit="contain" style={{width: "100%", height: 300}} /> : null}
           {(d.items || []).map((it, i) => (
             <div key={i} style={{fontSize: d.media ? 34 : 44, fontWeight: 900, color: good ? C.blue : dark ? "#FFB3B3" : C.red, textAlign: "center"}}>{it.text}</div>
           ))}
@@ -180,7 +180,7 @@ export const Vs: React.FC<{s: Scene}> = ({s}) => {
 // 6) 가격 강조
 export const Price: React.FC<{s: Scene}> = ({s}) => (
   <AbsoluteFill style={{background: BG[s.bg || "blue"]}}>
-    <Pop from="scale" style={{position: "absolute", left: 220, top: 170, width: 700, height: 700}}>
+    <Pop from="fade" style={{position: "absolute", left: 220, top: 170, width: 700, height: 700}}>
       <Card style={{width: "100%", height: "100%", overflow: "hidden", padding: 30}}>
         <Media src={s.media} start={s.start} fit="contain" style={{width: "100%", height: "100%"}} />
       </Card>
@@ -193,7 +193,7 @@ export const Price: React.FC<{s: Scene}> = ({s}) => (
           </div>
         </Pop>
       ) : null}
-      <Pop delay={8} from="scale">
+      <Pop delay={8} from="fade">
         <div style={{display: "inline-block", background: C.yellow, color: C.ink, fontWeight: 900, fontSize: 120, padding: "18px 48px", borderRadius: 26, transform: "none", boxShadow: "0 20px 50px rgba(0,0,0,0.3)"}}>{s.price}</div>
       </Pop>
       {(s.items || []).map((it, i) => (
@@ -216,7 +216,7 @@ export const Cons: React.FC<{s: Scene}> = ({s}) => {
           <span style={{background: C.ink, color: C.white, borderRadius: 999, padding: "6px 22px", fontSize: 28, fontWeight: 700}}>솔직히</span>
         </Pop>
         <Pop delay={4}>
-          <div style={{color: C.blue, fontWeight: 900, fontSize: 96, letterSpacing: -2, marginTop: 10}}>{s.title || "아쉬운 점"}</div>
+          <div style={{color: C.blue, fontWeight: 900, fontSize: 96, letterSpacing: -2, marginTop: 10}}>{(s.title || "아쉬운 점").replace(/\[\[|\]\]/g, "").replace(/^일부\s*구매\s*후기$/, "일부 구매후기")}</div>
         </Pop>
       </div>
       <div style={{position: "absolute", left: 150, top: 420, display: "flex", flexDirection: "column", gap: 22}}>
@@ -229,7 +229,7 @@ export const Cons: React.FC<{s: Scene}> = ({s}) => {
           </Pop>
         ))}
       </div>
-      <Pop from="scale" delay={6} style={{position: "absolute", right: 170, top: 380, width: 560, height: 520}}>
+      <Pop from="fade" delay={6} style={{position: "absolute", right: 170, top: 380, width: 560, height: 520}}>
         <Media src={s.media} start={s.start} fit="contain" style={{width: "100%", height: "100%"}} />
       </Pop>
     </AbsoluteFill>
@@ -242,7 +242,7 @@ export const Checklist: React.FC<{s: Scene}> = ({s}) => {
   const items = s.items || [];
   return (
     <AbsoluteFill style={{background: BG[s.bg || "blue"]}}>
-      <Pop from="left" style={{position: "absolute", left: 80, top: 110, width: 1150, height: 800}}>
+      <Pop from="fade" style={{position: "absolute", left: 80, top: 110, width: 1150, height: 800}}>
         <Card style={{width: "100%", height: "100%", overflow: "hidden", padding: 0}}>
           <Media src={s.media} start={s.start} style={{width: "100%", height: "100%"}} />
         </Card>
@@ -254,7 +254,7 @@ export const Checklist: React.FC<{s: Scene}> = ({s}) => {
           </div>
         ) : null}
         {items.map((it, i) => (
-          <Pop key={i} delay={stepDelay(i, items.length, durationInFrames)} from="right">
+          <Pop key={i} delay={stepDelay(i, items.length, durationInFrames)} from="fade">
             <Card style={{padding: "22px 28px", fontFamily: font, display: "flex", gap: 18, alignItems: "center"}}>
               <span style={{color: C.blue, fontWeight: 900, fontSize: 34}}>{String(i + 1).padStart(2, "0")}</span>
               <span style={{color: C.ink, fontWeight: 700, fontSize: 34}}>{it.text}</span>
@@ -279,7 +279,7 @@ export const Summary: React.FC<{s: Scene}> = ({s}) => {
           const on = i === s.active;
           return (
             <Pop key={i} delay={i * 5} from="left">
-              <div style={{display: "flex", alignItems: "center", gap: 24, padding: "11px 28px", borderRadius: 20, background: on ? C.blue : "rgba(255,255,255,0.07)", border: on ? "none" : "1px solid rgba(255,255,255,0.14)", transform: on ? "scale(1.03)" : "none"}}>
+              <div style={{display: "flex", alignItems: "center", gap: 24, padding: "11px 28px", borderRadius: 20, background: on ? C.blue : "rgba(255,255,255,0.07)", border: on ? "none" : "1px solid rgba(255,255,255,0.14)"}}>
                 <span style={{width: 60, height: 60, borderRadius: 99, background: on ? C.white : C.blue, color: on ? C.blue : C.white, fontWeight: 900, fontSize: 30, display: "flex", alignItems: "center", justifyContent: "center"}}>{i + 1}</span>
                 <div style={{flex: 1}}>
                   <div style={{color: C.white, fontWeight: 900, fontSize: 34}}>{it.text}</div>
@@ -301,7 +301,7 @@ export const Cta: React.FC<{s: Scene}> = ({s}) => {
   const items = s.items || [];
   return (
     <AbsoluteFill style={{background: BG[s.bg || "black"]}}>
-      <Pop from="scale" style={{position: "absolute", left: 1100, top: 110, width: 420, height: 840}}>
+      <Pop from="fade" style={{position: "absolute", left: 1100, top: 110, width: 420, height: 840}}>
         <div style={{width: "100%", height: "100%", borderRadius: 60, background: "#F8F9FB", border: "14px solid #22252C", overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.5)"}}>
           <Media src={s.media} fit="cover" style={{width: "100%", height: "100%"}} />
         </div>

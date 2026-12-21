@@ -19,7 +19,6 @@ export type Scene = {
   bg?: "white" | "blue" | "black" | "stage";
   audio?: string; // public 기준 경로 (audio/001.wav)
   dur: number; // 초 (tts_scenes.py 가 채움)
-  fixedFrame?: boolean; // 설명 영상의 외부 카메라와 내부 미디어 확대 차단
   caption: string; // 아래 자막(원문). 길면 자동으로 끊어 보여 줌
   badge?: string; // 왼쪽 위 「1번 미닉스 PRO+ 3.5kg」 → "1|미닉스 PRO+ 3.5kg"
   media?: string; // 사진(png/jpg/webp) 또는 영상(mp4/webm) — public 기준 경로

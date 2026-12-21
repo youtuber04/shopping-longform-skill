@@ -10,24 +10,22 @@ export const usePop = (delay = 0, damping = 14) => {
   return spring({frame: f - delay, fps, config: {damping, mass: 0.7}});
 };
 
-// 아래에서 솟아오르며 커지는 등장
-export const Pop: React.FC<{delay?: number; style?: React.CSSProperties; children: React.ReactNode; from?: "up" | "left" | "right" | "scale"}> = ({delay = 0, style, children, from = "up"}) => {
+// 등장 시 배율은 고정한다.
+export const Pop: React.FC<{delay?: number; style?: React.CSSProperties; children: React.ReactNode; from?: "up" | "left" | "right" | "fade"}> = ({delay = 0, style, children, from = "up"}) => {
   const p = usePop(delay);
   const o = interpolate(p, [0, 1], [0, 1]);
   const t =
-    from === "left" ? `translateX(${(1 - p) * -60}px)` : from === "right" ? `translateX(${(1 - p) * 60}px)` : from === "scale" ? `scale(${0.6 + 0.4 * p})` : `translateY(${(1 - p) * 40}px) scale(${0.92 + 0.08 * p})`;
+    from === "left" ? `translateX(${(1 - p) * -60}px)` : from === "right" ? `translateX(${(1 - p) * 60}px)` : from === "fade" ? "none" : `translateY(${(1 - p) * 40}px)`;
   return <div style={{opacity: o, transform: t, ...style}}>{children}</div>;
 };
 
 const isVideo = (s?: string) => !!s && /\.(mp4|webm|mov|mkv)$/i.test(s);
 
-// 사진은 천천히 확대(켄번스), 영상은 소리 없이 재생
-export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "contain"; style?: React.CSSProperties; zoom?: boolean; rate?: number}> = ({src, start = 0, fit = "cover", style, zoom = true, rate = 1}) => {
-  const f = useCurrentFrame();
-  const {fps, durationInFrames} = useVideoConfig();
+// 원본 구도 유지, 영상은 소리 없이 재생
+export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "contain"; style?: React.CSSProperties; rate?: number}> = ({src, start = 0, fit = "cover", style, rate = 1}) => {
+  const {fps} = useVideoConfig();
   if (!src) return null;
-  const k = zoom ? interpolate(f, [0, durationInFrames], [1.0, 1.08]) : 1;
-  const common: React.CSSProperties = {width: "100%", height: "100%", objectFit: fit, transform: `scale(${k})`};
+  const common: React.CSSProperties = {width: "100%", height: "100%", objectFit: fit};
   return (
     <div style={{overflow: "hidden", ...style}}>
       {isVideo(src) ? (
@@ -92,32 +90,47 @@ export const Badge: React.FC<{badge?: string}> = ({badge}) => {
   );
 };
 
-// 자막을 18자 안팎 덩어리로 나눠 글자 수 비율대로 시간 배분
-// ⛔ 자막은 한 문장을 한 줄에 그대로(2026-12-21 사용자 지시: 「…가격대가 10만 / 원대잖아요」「…바로 / 갈게요」처럼 나누지 말 것).
-// 화면 폭(글자 들어갈 자리 약 1680px, Pretendard Bold 58 기준)을 넘을 때만 단어 단위로, 줄 길이가 비슷하게 나눈다.
+// 폭 계산보다 문장 분리가 먼저다. 두 문장이 한 줄에 들어가도 합치지 않는다.
 const SUB_PX = 58;
 const textWidth = (t: string) =>
   [...t].reduce((a, ch) => a + SUB_PX * (/[가-힣ㄱ-ㆎ]/.test(ch) ? 0.96 : ch === " " ? 0.27 : /[0-9A-Za-z]/.test(ch) ? 0.6 : 0.5), 0);
-export const splitCaption = (s: string, maxPx = 1680): string[] => {
-  const t = s.replace(/\s+/g, " ").trim();
-  if (!t) return [""];
-  const total = textWidth(t);
-  if (total <= maxPx) return [t];
-  const words = t.split(" ");
-  const n = Math.ceil(total / maxPx);
-  const target = total / n;
-  const out: string[] = [];
-  let cur = "";
-  for (const w of words) {
-    const next = (cur + " " + w).trim();
-    // 목표 길이를 넘기면 줄을 끊되, 한 줄이 화면 폭을 넘지 않게
-    if (cur && (textWidth(next) > maxPx || (textWidth(next) > target * 1.08 && out.length < n - 1))) {
-      out.push(cur);
-      cur = w;
-    } else cur = next;
+
+function fitSentence(sentence: string, maxPx: number): string[] {
+  if (textWidth(sentence) <= maxPx) return [sentence];
+  // 긴 문장 안에서만 줄을 나눈다. 마지막 어절이 혼자 남지 않게 폭을 고르게 배분한다.
+  const words = sentence.split(" ");
+  const n = words.length;
+  const cost = Array(n + 1).fill(Infinity);
+  const next = Array(n).fill(n);
+  cost[n] = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    let width = 0;
+    for (let j = i; j < n; j++) {
+      width += textWidth(words[j]) + (j === i ? 0 : textWidth(" "));
+      if (width > maxPx && j > i) break;
+      const dangling = /^(이|그|저|한|두|세|네|더|잘|약|몇|꼭|딱|또|새|다른|같은)$/.test(words[j]);
+      const score = (maxPx - width) ** 2 + cost[j + 1] + (dangling ? maxPx ** 2 : 0);
+      if (score < cost[i]) {
+        cost[i] = score;
+        next[i] = j + 1;
+      }
+    }
   }
-  if (cur) out.push(cur);
-  return out;
+  const lines: string[] = [];
+  for (let i = 0; i < n; i = next[i]) lines.push(words.slice(i, next[i]).join(" "));
+  return lines;
+}
+
+export const splitCaption = (s: string, maxPx = 1680): string[] => {
+  const text = s.trim();
+  if (!text) return [""];
+  // 2.1기압 같은 소수점은 유지하고 닫는 따옴표와 마침표는 앞 문장에 붙인다.
+  const sentences = text
+    .replace(/([.!?。！？…]+["'”’」』»)\]]*)(?=\s|[가-힣])/gu, "$1\n")
+    .split(/[\r\n]+/)
+    .map(line => line.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+  return sentences.flatMap(sentence => fitSentence(sentence, maxPx));
 };
 
 // 자막 = 「V9.0 자동차롱폼」 자막 스타일(2026-12-21 사용자 지시, 원래 2026-10-25 승인·고정):

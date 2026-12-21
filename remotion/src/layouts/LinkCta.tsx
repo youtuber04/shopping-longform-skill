@@ -45,7 +45,7 @@ export const LinkCta: React.FC<{s: Scene}> = ({s}) => {
       </div>
 
       {/* 휴대폰 */}
-      <Pop from="scale" style={{position: "absolute", left: 1010, top: 70 + phoneY, width: 470, height: 940}}>
+      <Pop from="fade" style={{position: "absolute", left: 1010, top: 70 + phoneY, width: 470, height: 940}}>
         <div style={{width: "100%", height: "100%", borderRadius: 64, background: "#F6F7F9", border: "14px solid #1D2026", boxShadow: "0 40px 90px rgba(0,0,0,0.6)", overflow: "hidden", position: "relative"}}>
           <div style={{position: "absolute", top: 14, left: "50%", marginLeft: -60, width: 120, height: 30, borderRadius: 20, background: "#1D2026"}} />
           <div style={{padding: "64px 22px 0"}}>
@@ -60,7 +60,7 @@ export const LinkCta: React.FC<{s: Scene}> = ({s}) => {
             <div style={{marginTop: 18, fontWeight: 700, fontSize: 20, color: C.ink, lineHeight: 1.35}}>{s.title || ""}</div>
             <div style={{marginTop: 8, fontSize: 16, color: C.gray}}>조회수 · 구독</div>
             {/* 설명란 카드 */}
-            <div style={{marginTop: 18, background: C.white, borderRadius: 18, padding: "16px 18px", boxShadow: glow(descOn), transform: `scale(${descOn ? 1.03 : 1})`}}>
+            <div style={{marginTop: 18, background: C.white, borderRadius: 18, padding: "16px 18px", boxShadow: glow(descOn)}}>
               <span style={{background: C.blue, color: C.white, fontSize: 15, fontWeight: 900, borderRadius: 8, padding: "3px 10px"}}>설명란</span>
               <div style={{marginTop: 10, fontSize: 18, fontWeight: 700, color: C.ink}}>할인 쿠폰 · 최저가 링크</div>
               {["①", "②", "③"].map((n, i) => (
@@ -68,7 +68,7 @@ export const LinkCta: React.FC<{s: Scene}> = ({s}) => {
               ))}
             </div>
             {/* 고정 댓글 카드 */}
-            <div style={{marginTop: 14, background: C.white, borderRadius: 18, padding: "16px 18px", boxShadow: glow(pinOn), transform: `scale(${pinOn ? 1.03 : 1})`}}>
+            <div style={{marginTop: 14, background: C.white, borderRadius: 18, padding: "16px 18px", boxShadow: glow(pinOn)}}>
               <div style={{fontSize: 15, fontWeight: 900, color: C.red}}>📌 고정 댓글</div>
               <div style={{marginTop: 8, fontSize: 16, fontWeight: 700, color: C.ink}}>①~⑥ 순서대로 최저가 링크</div>
             </div>
