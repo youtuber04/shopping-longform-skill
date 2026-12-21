@@ -92,7 +92,8 @@ export const TitleLayout: React.FC<{s: Scene}> = ({s}) => {
   const dark = isDark(s.bg);
   const items = s.items || [];
   return (
-    <AbsoluteFill style={{background: BG[s.bg || "white"], alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 60}}>
+    <AbsoluteFill style={{background: BG[s.bg || "white"], alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 60, paddingBottom: 200}}>
+      {/* ⛔ 아래 자막 알약을 뺀 화면의 가운데에 오도록 위로 올림(2026-12-21 사용자 지시: 「결론부터 브랜드보다 구성」이 너무 아래) */}
       {s.media ? (
         <Pop from="scale" style={{width: 520, height: 330}}>
           <Card style={{width: "100%", height: "100%", overflow: "hidden"}}>
