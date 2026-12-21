@@ -104,6 +104,23 @@ export const splitCaption = (s: string, max = 20): string[] => {
     } else cur = (cur + " " + w).trim();
   }
   if (cur) out.push(cur.trim());
+  // ⛔ 끝에 「갈게요」처럼 짧은 조각만 따로 뜨지 않게(2026-12-21 사용자 지시): 7자 이하 꼬리는 앞 줄에 붙이고(30자까지 한 줄에 들어감),
+  // 붙이면 너무 길면 마지막 두 줄을 단어 기준으로 반반 다시 나눈다
+  if (out.length >= 2 && out[out.length - 1].replace(/ /g, "").length <= 7) {
+    const tail = out.pop() as string;
+    const prev = out.pop() as string;
+    const joined = prev + " " + tail;
+    if (joined.length <= 30) out.push(joined);
+    else {
+      const ws = joined.split(" ");
+      let best = 1, diff = 1e9;
+      for (let i = 1; i < ws.length; i++) {
+        const d = Math.abs(ws.slice(0, i).join(" ").length - ws.slice(i).join(" ").length);
+        if (d < diff) { diff = d; best = i; }
+      }
+      out.push(ws.slice(0, best).join(" "), ws.slice(best).join(" "));
+    }
+  }
   return out.length ? out : [""];
 };
 
