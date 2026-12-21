@@ -10,9 +10,9 @@
    "id": 1,
    "audio": "audio/001.wav",
    "dur": 3.754,
-   "media": "media/hook/hookA_10s.mp4",
+   "media": "media/hook/muse_hook_20s.mp4",
    "start": 0,
-   "rate": 0.919
+   "rate": 1.134
   },
   {
    "caption": "쿠쿠냐, 쿠첸이냐",
@@ -20,40 +20,40 @@
    "id": 2,
    "audio": "audio/002.wav",
    "dur": 2.506,
-   "media": "media/hook/hookA_10s.mp4",
-   "start": 3.45,
-   "rate": 0.919,
+   "media": "media/hook/muse_hook_20s.mp4",
+   "start": 4.257,
+   "rate": 1.134,
    "title": "쿠쿠냐, [[쿠첸]]이냐"
   },
   {
    "caption": "근데 막상 비교해 보면 이름만 다르고 비슷한 기능이 많아요",
    "layout": "footage",
-   "media": "media/hook/hookA_10s.mp4",
-   "start": 5.753,
+   "media": "media/hook/muse_hook_20s.mp4",
+   "start": 7.099,
    "id": 3,
    "audio": "audio/003.wav",
    "dur": 4.618,
-   "rate": 0.919
+   "rate": 1.134
   },
   {
    "caption": "그래서 대부분 그냥 더 싼 걸 고르거나",
    "layout": "footage",
-   "media": "media/hook/hookB_5s.mp4",
-   "start": 0,
+   "media": "media/hook/muse_hook_20s.mp4",
+   "start": 12.336,
    "id": 4,
    "audio": "audio/004.wav",
    "dur": 3.178,
-   "rate": 0.739
+   "rate": 1.134
   },
   {
    "caption": "반대로 비싼 걸 사 놓고 기능 절반은 안 쓰시죠",
    "layout": "footage",
-   "media": "media/hook/hookB_5s.mp4",
-   "start": 2.349,
+   "media": "media/hook/muse_hook_20s.mp4",
+   "start": 15.94,
    "id": 5,
    "audio": "audio/005.wav",
    "dur": 3.586,
-   "rate": 0.739
+   "rate": 1.134
   },
   {
    "caption": "오늘은 쿠쿠랑 쿠첸을 [[가격대별로 세 번]] 맞붙여 볼게요",
