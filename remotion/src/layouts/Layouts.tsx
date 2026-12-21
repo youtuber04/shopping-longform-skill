@@ -79,7 +79,7 @@ export const Hero: React.FC<{s: Scene}> = ({s}) => {
       </div>
       {s.price ? (
         <Pop delay={10} style={{position: "absolute", right: 130, top: 300}}>
-          <div style={{background: C.yellow, color: C.ink, fontFamily: font, fontWeight: 900, fontSize: 64, padding: "14px 34px", borderRadius: 18, transform: "rotate(-3deg)", boxShadow: "0 16px 40px rgba(0,0,0,0.35)"}}>{s.price}</div>
+          <div style={{background: C.yellow, color: C.ink, fontFamily: font, fontWeight: 900, fontSize: 64, padding: "14px 34px", borderRadius: 18, transform: "none", boxShadow: "0 16px 40px rgba(0,0,0,0.35)"}}>{s.price}</div>
         </Pop>
       ) : null}
     </AbsoluteFill>
@@ -194,7 +194,7 @@ export const Price: React.FC<{s: Scene}> = ({s}) => (
         </Pop>
       ) : null}
       <Pop delay={8} from="scale">
-        <div style={{display: "inline-block", background: C.yellow, color: C.ink, fontWeight: 900, fontSize: 120, padding: "18px 48px", borderRadius: 26, transform: "rotate(-3deg)", boxShadow: "0 20px 50px rgba(0,0,0,0.3)"}}>{s.price}</div>
+        <div style={{display: "inline-block", background: C.yellow, color: C.ink, fontWeight: 900, fontSize: 120, padding: "18px 48px", borderRadius: 26, transform: "none", boxShadow: "0 20px 50px rgba(0,0,0,0.3)"}}>{s.price}</div>
       </Pop>
       {(s.items || []).map((it, i) => (
         <Pop key={i} delay={18 + i * 8} style={{marginTop: 24}}>
