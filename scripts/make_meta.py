@@ -77,8 +77,10 @@ def main():
     block = product_block(prods, mi.get("category", "추천"), mi.get("top_label"))
     tags_line = " ".join("#" + h.replace(" ", "") for h in mi.get("hashtags", []))
     disclosure, products = block.split("\n", 1)
-    desc = [disclosure, tags_line, "", mi.get("hook", ""), mi.get("summary", ""), "", products, "",
-            "⚠️ 가격은 할인, 쿠폰, 카드 혜택에 따라 수시로 바뀌어요. 마음에 드는 모델이 있다면 링크에서 현재 판매가를 꼭 확인해 보세요."]
+    price_note = "⚠️ 가격은 할인, 쿠폰, 카드 혜택에 따라 수시로 바뀌어요. 마음에 드는 모델이 있다면 링크에서 현재 판매가를 꼭 확인해 보세요."
+    desc = [disclosure, tags_line, "", mi.get("hook", ""), mi.get("summary", ""), "", products, "", price_note]
+    heading, entries = products.split("\n", 1)
+    pinned = "\n\n".join([DISCLOSURE_BOTH, heading, entries, price_note])
     if chapters:
         desc += ["", "⏱️ 타임스탬프"] + ["%s %s" % (ts(t), n) for t, n in chapters]
     if mi.get("comment_ask"):
@@ -92,7 +94,7 @@ def main():
     title = mi["title"][:100]
     (up / "title.txt").write_text(title, encoding="utf-8")
     (up / "description.txt").write_text(description, encoding="utf-8")
-    (up / "pinned_comment.txt").write_text(block, encoding="utf-8")
+    (up / "pinned_comment.txt").write_text(pinned, encoding="utf-8")
     tags, total = [], 0
     for t in mi.get("tags", []):
         if total + len(t) + 2 > 480:
@@ -100,7 +102,7 @@ def main():
         tags.append(t); total += len(t) + 2
     save(up / "tags.json", tags)
     print("제목:", title)
-    print("설명란 %d자 / 고정댓글 %d자 / 태그 %d개 → %s" % (len(description), len(block), len(tags), up))
+    print("설명란 %d자 / 고정댓글 %d자 / 태그 %d개 → %s" % (len(description), len(pinned), len(tags), up))
 
 
 if __name__ == "__main__":
