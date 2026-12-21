@@ -8,7 +8,7 @@
   2) 최소 가격 10만 원 이상(--min-price) 만 남긴다.
   3) 네이버 쇼핑커넥트 링크는 make_links.py 단계에서 붙인다(있을 때만, 쿠팡 링크 아래).
 - 가격대·브랜드·방식이 다른 검색어를 3~5개 주면 VS 구도(쿠쿠 vs 쿠첸, 온수 vs 탄소)와 가격 사다리 후보가 고루 모인다.
-- 이 파일을 보고 Claude 가 5개를 골라 OUT/products.json 을 쓴다(형식은 SKILL.md).
+- 이 파일을 보고 Codex가 비교 대상를 골라 OUT/products.json 을 쓴다(형식은 SKILL.md).
 """
 from __future__ import annotations
 

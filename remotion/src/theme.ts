@@ -1,12 +1,4 @@
-// 기준 영상(건조기 TOP5) 색: 파랑·흰·검정 3가지 배경 + 노란 가격 강조 + 빨간 경고
-import {loadFont} from "@remotion/google-fonts/NotoSansKR";
-
-export const font = loadFont("normal", {
-  subsets: ["korean", "latin"],
-  weights: ["500", "700", "900"],
-  ignoreTooManyRequestsWarning: true,
-}).fontFamily;
-
+export const font = "PretendardSub, sans-serif";
 export const C = {
   blue: "#1F6BFF",
   blueDeep: "#0B4FE0",

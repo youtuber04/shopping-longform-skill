@@ -270,7 +270,7 @@ export const Checklist: React.FC<{s: Scene}> = ({s}) => {
 export const Summary: React.FC<{s: Scene}> = ({s}) => {
   const items = s.items || [];
   return (
-    <AbsoluteFill style={{background: BG[s.bg || "black"], padding: "90px 140px 170px", fontFamily: font}}>
+    <AbsoluteFill style={{background: BG[s.bg || "black"], padding: "65px 140px 195px", fontFamily: font}}>
       <div style={{color: C.white, fontWeight: 900, fontSize: 60, marginBottom: 30}}>
         <Hi text={s.title || "상황별 [[한 줄 정리]]"} color={C.white} hi={C.yellow} />
       </div>
@@ -279,7 +279,7 @@ export const Summary: React.FC<{s: Scene}> = ({s}) => {
           const on = i === s.active;
           return (
             <Pop key={i} delay={i * 5} from="left">
-              <div style={{display: "flex", alignItems: "center", gap: 24, padding: "18px 28px", borderRadius: 20, background: on ? C.blue : "rgba(255,255,255,0.07)", border: on ? "none" : "1px solid rgba(255,255,255,0.14)", transform: on ? "scale(1.03)" : "none"}}>
+              <div style={{display: "flex", alignItems: "center", gap: 24, padding: "11px 28px", borderRadius: 20, background: on ? C.blue : "rgba(255,255,255,0.07)", border: on ? "none" : "1px solid rgba(255,255,255,0.14)", transform: on ? "scale(1.03)" : "none"}}>
                 <span style={{width: 60, height: 60, borderRadius: 99, background: on ? C.white : C.blue, color: on ? C.blue : C.white, fontWeight: 900, fontSize: 30, display: "flex", alignItems: "center", justifyContent: "center"}}>{i + 1}</span>
                 <div style={{flex: 1}}>
                   <div style={{color: C.white, fontWeight: 900, fontSize: 34}}>{it.text}</div>

@@ -16,17 +16,18 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from _common import load, save
+from _common import load, save, env as setting
 
 DEFAULT_TTS_DIRS = [
+    Path.home() / ".codex" / "skills" / "shoplong-tts",
     Path.home() / ".claude" / "skills" / "팡피디-V3.0-영상제작-자동화(정보,뉴스,이슈)-유튜브업로드",
     Path.home() / ".claude" / "skills" / "돈벌자-편집자동화",
 ]
 
 
 def tts_dir() -> Path:
-    if os.environ.get("SHOPLONG_TTS_DIR"):
-        return Path(os.environ["SHOPLONG_TTS_DIR"])
+    if setting("SHOPLONG_TTS_DIR"):
+        return Path(setting("SHOPLONG_TTS_DIR")).expanduser()
     for d in DEFAULT_TTS_DIRS:
         if (d / "scripts" / "site_tts.py").is_file() and (d / ".env.local").is_file():
             return d

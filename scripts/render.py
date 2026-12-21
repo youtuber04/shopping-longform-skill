@@ -18,7 +18,7 @@ from pathlib import Path
 
 from _common import REMOTION_DIR, load, save
 
-NPX = shutil.which("npx") or "npx"
+NPX = shutil.which("npx.cmd") or shutil.which("npx") or "npx"
 
 
 def bundle(out: Path) -> Path:
@@ -26,7 +26,7 @@ def bundle(out: Path) -> Path:
     dst = REMOTION_DIR / "out" / "_bundle"
     if dst.exists():
         shutil.rmtree(dst, ignore_errors=True)
-    subprocess.run([NPX, "remotion", "bundle", "--public-dir", str(out), "--out-dir", str(dst), "--log=error"], cwd=REMOTION_DIR, check=True, shell=True)
+    subprocess.run([NPX, "remotion", "bundle", "--public-dir", str(out), "--out-dir", str(dst), "--log=error"], cwd=REMOTION_DIR, check=True, shell=False)
     return dst
 
 
@@ -57,13 +57,13 @@ def main():
     a = ap.parse_args()
     out = Path(a.out).resolve()
     if not (REMOTION_DIR / "node_modules" / "remotion").exists():
-        subprocess.run([NPX.replace("npx", "npm"), "install"], cwd=REMOTION_DIR, check=True, shell=True)
+        subprocess.run([shutil.which("npm.cmd") or shutil.which("npm") or "npm", "ci"], cwd=REMOTION_DIR, check=True, shell=False)
     build_props(out)
     b = bundle(out)
     if a.still:
         (out / "stills").mkdir(exist_ok=True)
         for fr in a.still.split(","):
-            subprocess.run([NPX, "remotion", "still", str(b), "ShopLong", str(out / "stills" / ("f%s.png" % fr)), "--frame=%s" % fr, "--log=error"], cwd=REMOTION_DIR, check=True, shell=True)
+            subprocess.run([NPX, "remotion", "still", str(b), "ShopLong", str(out / "stills" / ("f%s.png" % fr)), "--frame=%s" % fr, "--log=error"], cwd=REMOTION_DIR, check=True, shell=False)
         shutil.rmtree(b, ignore_errors=True)
         print("정지 화면 →", out / "stills")
         return
@@ -71,7 +71,7 @@ def main():
     cmd = [NPX, "remotion", "render", str(b), "ShopLong", str(final), "--codec=h264", "--crf=20", "--concurrency=%s" % a.concurrency, "--log=error"]
     if a.frames:
         cmd.append("--frames=%s" % a.frames)
-    subprocess.run(cmd, cwd=REMOTION_DIR, check=True, shell=True)
+    subprocess.run(cmd, cwd=REMOTION_DIR, check=True, shell=False)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(final), "-vf", "freezedetect=n=0.003:d=1.0", "-map", "0:v", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace")
     fr = re.findall(r"freeze_start: ([\d.]+)", r.stderr)
     shutil.rmtree(b, ignore_errors=True)  # 묶음(OUT 복사본)은 지운다 — 남으면 배포 ZIP 에 작업 파일이 섞임

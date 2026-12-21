@@ -4,12 +4,7 @@
   python scripts/make_links.py OUT
 
 쿠팡: 쿠팡 파트너스 API(deeplink)로 https://link.coupang.com/a/… 짧은 링크를 자동 생성.
-네이버 쇼핑커넥트: 네이버는 링크 발급 API 를 공개하지 않는다(2026-12 확인). 그래서
-  1) naver_links.json(스킬 폴더 또는 ~/.claude/naver_links.json) 에 미리 발급한 링크를 모아 두면
-     제품 이름·모델명이 겹치는 것을 자동으로 찾아 넣고,
-  2) 못 찾은 제품은 products.json 의 "naver" 를 비워 둔다 → 설명란에 쿠팡만 나감(기준 영상도 일부 제품만 네이버).
-  3) Claude in Chrome 으로 사용자가 로그인한 브랜드커넥트(브랜드 커넥트 > 쇼핑커넥트) 화면에서
-     상품 검색 → [링크 발급] 을 눌러 받은 링크를 naver_links.json 에 추가할 수 있다(SKILL.md 7단계).
+네이버는 모델명이 일치하는 기발급 링크만 연결한다.
 naver_links.json 형식: [{"name": "미닉스 미니건조기 PRO플러스 3.5kg", "model": "MNMD-120G", "url": "https://naver.me/xxxx"}]
 """
 from __future__ import annotations
@@ -21,7 +16,7 @@ from pathlib import Path
 from _common import SKILL_DIR, load, save
 from coupang_api import deeplink
 
-NAVER_FILES = [SKILL_DIR / "naver_links.json", Path.home() / ".claude" / "naver_links.json"]
+NAVER_FILES = [SKILL_DIR / "naver_links.json", Path.home() / ".codex" / "naver_links.json", Path.home() / ".claude" / "naver_links.json"]
 
 
 def _norm(s: str) -> str:
@@ -30,21 +25,10 @@ def _norm(s: str) -> str:
 
 def _naver_lookup(p: dict, table: list[dict]) -> str | None:
     model = _norm(p.get("model"))
-    name = _norm(p.get("name"))
-    best, score = None, 0
     for row in table:
         if model and model == _norm(row.get("model")):
-            return row["url"]
-        rn = _norm(row.get("name"))
-        if not rn:
-            continue
-        # 글자 2개씩 겹침 비율
-        a = {name[i:i + 2] for i in range(len(name) - 1)}
-        b = {rn[i:i + 2] for i in range(len(rn) - 1)}
-        sc = len(a & b) / max(1, len(a | b))
-        if sc > score:
-            best, score = row["url"], sc
-    return best if score >= 0.55 else None
+            return row.get("url")
+    return None
 
 
 def main():

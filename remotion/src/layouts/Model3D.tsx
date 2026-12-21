@@ -155,8 +155,8 @@ export const Model3D: React.FC<{s: Scene}> = ({s}) => {
 
   return (
     <AbsoluteFill style={{background: BG[s.bg || "blue"]}}>
-      <ThreeCanvas width={width} height={height} camera={{position: [0, mode === "explode" ? 2.4 : 1.6, two ? 6.2 : mode === "explode" ? 7.2 : 4.4], fov: 38}}>
-        <Look y={mode === "explode" ? 1.35 : two ? 0.9 : 0.95} />
+      <ThreeCanvas width={width} height={height} camera={{position: [0, mode === "explode" ? 2.4 : 1.6, two ? 7.05 : mode === "explode" ? 7.2 : 4.4], fov: 38}}>
+        <Look y={mode === "explode" ? 1.35 : two ? 0.64 : 0.95} />
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 5, 4]} intensity={1.6} />
         <directionalLight position={[-4, 2, -3]} intensity={0.8} color="#BFD4FF" />
@@ -190,7 +190,7 @@ export const Model3D: React.FC<{s: Scene}> = ({s}) => {
         <>
           {[s.left, s.right].map((d, i) =>
             d ? (
-              <Pop key={i} delay={8 + i * 10} style={{position: "absolute", bottom: 150, left: i === 0 ? 260 : 1130, width: 540, textAlign: "center", fontFamily: font}}>
+              <Pop key={i} delay={8 + i * 10} style={{position: "absolute", bottom: 218, left: i === 0 ? 260 : 1130, width: 540, textAlign: "center", fontFamily: font}}>
                 <div style={{display: "inline-block", background: i === 1 || d.good ? C.yellow : C.white, color: C.ink, fontWeight: 900, fontSize: 44, padding: "10px 30px", borderRadius: 16, boxShadow: "0 10px 30px rgba(0,0,0,0.25)"}}>{d.title}</div>
                 {(d.items || []).map((it, k) => (
                   <div key={k} style={{marginTop: 12, color: dark ? C.white : C.ink, fontWeight: 700, fontSize: 32, textShadow: dark ? "0 2px 10px rgba(0,0,0,0.5)" : "none"}}>{it.text}</div>
@@ -216,7 +216,7 @@ export const Model3D: React.FC<{s: Scene}> = ({s}) => {
           <div style={{marginTop: 6, fontSize: 32, fontWeight: 700, color: C.white}}>{t < 0.5 ? "찰진 밥" : "고슬고슬한 밥"}</div>
         </div>
       ) : null}
-      <div style={{position: "absolute", right: 34, bottom: 132, fontFamily: font, fontSize: 20, fontWeight: 500, color: dark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.35)"}}>3D 이해를 돕기 위한 그래픽 · 실제 제품과 다를 수 있음</div>
+      <div style={{position: "absolute", right: 64, top: 184, fontFamily: font, fontSize: 23, fontWeight: 500, color: dark ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.35)"}}>3D 이해를 돕기 위한 그래픽 · 실제 제품과 다를 수 있음</div>
     </AbsoluteFill>
   );
 };

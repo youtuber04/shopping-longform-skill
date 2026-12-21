@@ -26,7 +26,7 @@ DISCLOSURE_CP = "이 영상은 쿠팡파트너스 활동의 일환으로, 이에
 
 
 def ts(sec: float) -> str:
-    sec = int(sec)
+    sec = int(sec + 1e-7)
     return "%02d:%02d" % (sec // 60, sec % 60) if sec < 3600 else "%d:%02d:%02d" % (sec // 3600, sec % 3600 // 60, sec % 60)
 
 
@@ -65,17 +65,20 @@ def main():
     sp = out / "scenes.json"
     if sp.is_file():
         t = 0.0
-        for s in load(sp)["scenes"]:
+        timeline = load(sp)
+        fps = timeline.get("fps", 30)
+        for s in timeline["scenes"]:
             if s.get("chapter"):
                 chapters.append((t, s["chapter"]))
-            t += float(s.get("dur") or 0)
+            t += max(1, int(float(s["dur"]) * fps + .5)) / fps
     if chapters and chapters[0][0] > 0:
         chapters.insert(0, (0, "인트로"))
 
     block = product_block(prods, mi.get("category", "추천"), mi.get("top_label"))
     tags_line = " ".join("#" + h.replace(" ", "") for h in mi.get("hashtags", []))
-    desc = [tags_line, "", mi.get("hook", ""), mi.get("summary", ""), "", block, "",
-            "⚠️ 가격은 할인, 쿠폰, 카드 혜택에 따라 수시로 바뀌어요. 마음에 드는 모델이 있다면 링크에서 현재 최저가를 꼭 확인해 보세요."]
+    disclosure, products = block.split("\n", 1)
+    desc = [disclosure, tags_line, "", mi.get("hook", ""), mi.get("summary", ""), "", products, "",
+            "⚠️ 가격은 할인, 쿠폰, 카드 혜택에 따라 수시로 바뀌어요. 마음에 드는 모델이 있다면 링크에서 현재 판매가를 꼭 확인해 보세요."]
     if chapters:
         desc += ["", "⏱️ 타임스탬프"] + ["%s %s" % (ts(t), n) for t, n in chapters]
     if mi.get("comment_ask"):

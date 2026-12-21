@@ -1,4 +1,4 @@
-// scenes.json 형식 (scripts/build_props.py 가 remotion/src/props.json 으로 복사)
+// scenes.json 형식 (scripts/render.py 가 remotion/src/props.json 으로 복사)
 export type Item = {text: string; sub?: string; icon?: string; ok?: boolean; price?: string; tag?: string};
 
 export type Scene = {

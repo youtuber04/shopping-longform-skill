@@ -31,7 +31,7 @@ export const Media: React.FC<{src?: string; start?: number; fit?: "cover" | "con
   return (
     <div style={{overflow: "hidden", ...style}}>
       {isVideo(src) ? (
-        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * fps)} playbackRate={rate} muted style={common} />
+        <OffthreadVideo src={staticFile(src)} startFrom={Math.round(start * fps / rate)} playbackRate={rate} muted style={common} />
       ) : (
         <Img src={staticFile(src)} style={common} />
       )}

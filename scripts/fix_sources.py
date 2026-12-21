@@ -37,6 +37,10 @@ def main():
             continue
         st0 = st = float(s.get("start", 0))
         d, L = float(s["dur"]), dur(m)
+        if s.get("rate", 1) != 1:
+            if st + d * s["rate"] > L + 0.04:
+                raise SystemExit(f"장면 {s['id']}의 재생 범위 초과")
+            continue
         if st + d > L - 0.3:
             st = max(0.0, L - d - 0.5)
         for _ in range(15):

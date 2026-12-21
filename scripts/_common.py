@@ -16,8 +16,8 @@ for _s in (sys.stdout, sys.stderr):
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REMOTION_DIR = SKILL_DIR / "remotion"
 
-# 키 파일을 찾는 순서: 환경변수 → 스킬 폴더 .env.local → .env → ~/.claude/shoplong.env
-ENV_FILES = [SKILL_DIR / ".env.local", SKILL_DIR / ".env", Path.home() / ".claude" / "shoplong.env"]
+# 키 파일을 찾는 순서: 환경변수 → 스킬 폴더 .env.local → .env → ~/.codex/shoplong.env → 이전 설정
+ENV_FILES = [SKILL_DIR / ".env.local", SKILL_DIR / ".env", Path.home() / ".codex" / "shoplong.env", Path.home() / ".claude" / "shoplong.env"]
 
 
 def env(name: str, default: str | None = None) -> str | None:

@@ -1,0 +1,4 @@
+interface:
+  display_name: "V1.0 쇼핑롱폼-코덱스 스킬"
+  short_description: "가전 비교 대본과 3D 기능 설명, 썸네일과 쇼핑 롱폼 제작"
+  default_prompt: "$v1-shopping-longform-codex 로 제품별 차이를 보여주는 쇼핑 롱폼을 만들어 주세요."
