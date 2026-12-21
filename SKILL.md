@@ -128,6 +128,7 @@ VS 영상이면 `references/reference_analysis.md` 6장의 VS 대본 순서를 �
 - 방법: ① 생성된 페이지(뒤 탭)에서 `javascript_tool` 로 결과의 실제 주소를 읽는다 — 제미나이 음악 = `document.querySelectorAll('video')` 의 src, 제미나이·Flow 그림 = 큰 `img` 의 src(끝을 `=s0-d` 로), Flow 영상 = 카드의 video src(없으면 숨긴 iframe 으로 `/edit/<영상ID>` 를 열어 video src 읽기 — V3.0 flow 역사 스킬 `grab_vids.js` 방식), Meta = 결과 video src.
   ② 그 주소를 **다운로드 전용 뒤 탭**에서 `navigate`(탭을 앞으로 꺼내지 않음) → 브라우저가 화면 없이 `~/Downloads` 로 받는다(「navigation … failed」 가 떠도 파일은 받아짐). ③ `~/Downloads` 의 새 파일(.tmp 는 다 받아질 때까지 기다림)을 OUT 으로 옮긴다.
 - 뒤 탭에서 클릭이 안 먹는 화면(Flow 오른쪽 클릭 메뉴 등)이라도 탭을 앞으로 꺼내지 말고 ①의 주소 방식으로 받는다.
+- **Flow(크롬 창에서 만든 것 포함)·muse.ai 도 똑같이**: 크롬 창에서 「다운로드」 버튼을 누르면 크롬 다운로드 팝업이 사용자 모니터에 뜬다 → **크롬에서 다운로드 버튼을 누르지 않는다**. 크롬에서는 만들기만 하고, 결과의 video 주소를 읽어 **인앱 브라우저의 뒤 탭**(같은 구글 계정 로그인)에서 열어 받는다. 계정이 달라 인앱 뒤 탭에서 안 열리면 사용자에게 묻는다(화면에 띄워서 받지 않는다).
 
 ## 5. 내레이션
 `python scripts/tts_scenes.py OUT` (기본 목소리 **Kore 여성**, 돈벌자 관리자 구글 TTS) → `audio/001.wav…`, 각 장면 `dur` 자동 기록(문장 뒤 0.25초 쉼). 전체 길이가 3분 미만이면 대본을 늘리고, 40분을 넘으면 줄인다(정한 목표 길이와 크게 다르면 대본 조정).
