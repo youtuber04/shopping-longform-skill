@@ -16,15 +16,16 @@ const SceneView: React.FC<{s: Scene}> = ({s}) => {
   const L = LAYOUTS[s.layout] || LAYOUTS.footage;
   const {durationInFrames} = useVideoConfig();
   const o = interpolate(f, [0, 4], [0.6, 1], {extrapolateRight: "clamp"});
-  // 정지 화면 0 관문: 카드만 있는 장면도 계속 천천히 다가가며 살짝 흐르게(1초 이상 멈춤 방지)
-  // ⛔ VS 카드 화면은 확대·흐름 없이 고정(2026-12-21 사용자 지시) — 멈춤 방지는 위를 지나가는 옅은 빛으로만
-  const still = s.layout === "vs";
+  // 기존 hf203.mp4 등의 HyperFrames 소스도 고정 구도로 재생한다.
+  const still = s.layout === "vs" || s.fixedFrame === true ||
+    (s.layout === "footage" && [s.media, s.media2].some(src =>
+      /(?:^|[\\/])(?:hf(?:\d|[-_.])|hyperframes(?:[\\/_.-]|$))/i.test(src || "")));
   const k = still ? 1 : interpolate(f, [0, durationInFrames], [1.0, 1.045]);
   const dx = still ? 0 : interpolate(f, [0, durationInFrames], [0, s.id && Number(s.id) % 2 ? -14 : 14]);
   return (
     <AbsoluteFill style={{opacity: o}}>
       <AbsoluteFill style={{transform: `scale(${k}) translateX(${dx}px)`}}>
-        <L s={s} />
+        <L s={still ? {...s, fixedFrame: true} : s} />
       </AbsoluteFill>
       {/* 흐르는 빛: 단색 배경 카드 장면도 화면이 계속 바뀌게(정지 화면 0 관문) */}
       {["title", "vs", "summary", "cons", "cta", "price"].includes(s.layout) ? (

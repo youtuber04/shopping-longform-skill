@@ -30,11 +30,11 @@ export const Footage: React.FC<{s: Scene}> = ({s}) => (
   <AbsoluteFill style={{background: C.black}}>
     {s.media2 ? (
       <div style={{display: "flex", width: "100%", height: "100%", gap: 6}}>
-        <Media src={s.media} start={s.start} style={{flex: 1}} />
-        <Media src={s.media2} start={s.start2} style={{flex: 1}} />
+        <Media zoom={!s.fixedFrame} src={s.media} start={s.start} style={{flex: 1}} />
+        <Media zoom={!s.fixedFrame} src={s.media2} start={s.start2} style={{flex: 1}} />
       </div>
     ) : (
-      <Media src={s.media} start={s.start} rate={s.rate} style={{width: "100%", height: "100%"}} />
+      <Media zoom={!s.fixedFrame} src={s.media} start={s.start} rate={s.rate} style={{width: "100%", height: "100%"}} />
     )}
     {(s.chips || []).map((c, i) => (
       <Pop key={i} delay={6 + i * 9} style={{position: "absolute", left: `${c.x * 100}%`, top: `${c.y * 100}%`}}>
