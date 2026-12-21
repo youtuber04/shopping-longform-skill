@@ -17,8 +17,10 @@ const SceneView: React.FC<{s: Scene}> = ({s}) => {
   const {durationInFrames} = useVideoConfig();
   const o = interpolate(f, [0, 4], [0.6, 1], {extrapolateRight: "clamp"});
   // 정지 화면 0 관문: 카드만 있는 장면도 계속 천천히 다가가며 살짝 흐르게(1초 이상 멈춤 방지)
-  const k = interpolate(f, [0, durationInFrames], [1.0, 1.045]);
-  const dx = interpolate(f, [0, durationInFrames], [0, s.id && Number(s.id) % 2 ? -14 : 14]);
+  // ⛔ VS 카드 화면은 확대·흐름 없이 고정(2026-12-21 사용자 지시) — 멈춤 방지는 위를 지나가는 옅은 빛으로만
+  const still = s.layout === "vs";
+  const k = still ? 1 : interpolate(f, [0, durationInFrames], [1.0, 1.045]);
+  const dx = still ? 0 : interpolate(f, [0, durationInFrames], [0, s.id && Number(s.id) % 2 ? -14 : 14]);
   return (
     <AbsoluteFill style={{opacity: o}}>
       <AbsoluteFill style={{transform: `scale(${k}) translateX(${dx}px)`}}>
