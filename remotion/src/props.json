@@ -1,7 +1,7 @@
 {
  "fps": 30,
- "bgm": "audio/bgm.mp3",
- "bgmVolume": 0.05,
+ "bgm": "audio/bgm_gemini1.mp3",
+ "bgmVolume": 0.03,
  "scenes": [
   {
    "caption": "밥솥 사려고 검색하면 결국 두 개만 남죠",
