@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--queries", nargs="*", default=[])
     ap.add_argument("--min-price", type=int, default=100000, help="이 가격 미만은 버림(기본 10만 원)")
     a = ap.parse_args()
+    if a.min_price < 100000:
+        ap.error("상품별 최소 가격은 100,000원입니다.")
     out = Path(a.out)
     (out / "media" / "cand").mkdir(parents=True, exist_ok=True)
     seen, rows, cheap = set(), [], 0

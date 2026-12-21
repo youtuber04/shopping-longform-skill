@@ -100,6 +100,14 @@ def main():
 
     if (out / "youtube_upload.json").exists():
         raise SystemExit("업로드 기록이 있습니다. 기존 영상 ID부터 확인하세요.")
+    from verify import check
+    check(out)
+    if a.comment:
+        from make_meta import DISCLOSURE_BOTH
+        pinned = (up / "pinned_comment.txt").read_text(encoding="utf-8")
+        products = json.loads((out / "products.json").read_text(encoding="utf-8-sig"))
+        if not pinned.startswith(DISCLOSURE_BOTH + "\n") or any(not p.get("coupang") or p["coupang"] not in pinned for p in products):
+            raise SystemExit("댓글 첫 줄과 쿠팡 링크를 확인하세요.")
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     status = {"privacyStatus": "private" if a.publish_at else a.privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": a.synthetic}

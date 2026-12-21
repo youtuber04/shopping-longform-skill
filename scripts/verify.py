@@ -14,7 +14,15 @@ def probe(path):
     return json.loads(result)
 
 
+def check_products(out):
+    products = load(out / "products.json")
+    if not products or any(not isinstance(p.get("price"), (int, float)) or not 100000 <= p["price"] < float("inf") for p in products):
+        raise SystemExit("모든 상품의 판매가가 100,000원 이상이어야 합니다.")
+    return products
+
+
 def check(out, inputs_only=False):
+    check_products(out)
     data = load(out / "scenes.json")
     scenes = data["scenes"]
     fps = int(data.get("fps", 30))
