@@ -93,35 +93,31 @@ export const Badge: React.FC<{badge?: string}> = ({badge}) => {
 };
 
 // 자막을 18자 안팎 덩어리로 나눠 글자 수 비율대로 시간 배분
-export const splitCaption = (s: string, max = 20): string[] => {
-  const words = s.replace(/\s+/g, " ").trim().split(" ");
+// ⛔ 자막은 한 문장을 한 줄에 그대로(2026-12-21 사용자 지시: 「…가격대가 10만 / 원대잖아요」「…바로 / 갈게요」처럼 나누지 말 것).
+// 화면 폭(글자 들어갈 자리 약 1680px, Pretendard Bold 58 기준)을 넘을 때만 단어 단위로, 줄 길이가 비슷하게 나눈다.
+const SUB_PX = 58;
+const textWidth = (t: string) =>
+  [...t].reduce((a, ch) => a + SUB_PX * (/[가-힣ㄱ-ㆎ]/.test(ch) ? 0.96 : ch === " " ? 0.27 : /[0-9A-Za-z]/.test(ch) ? 0.6 : 0.5), 0);
+export const splitCaption = (s: string, maxPx = 1680): string[] => {
+  const t = s.replace(/\s+/g, " ").trim();
+  if (!t) return [""];
+  const total = textWidth(t);
+  if (total <= maxPx) return [t];
+  const words = t.split(" ");
+  const n = Math.ceil(total / maxPx);
+  const target = total / n;
   const out: string[] = [];
   let cur = "";
   for (const w of words) {
-    if ((cur + " " + w).trim().length > max && cur) {
-      out.push(cur.trim());
+    const next = (cur + " " + w).trim();
+    // 목표 길이를 넘기면 줄을 끊되, 한 줄이 화면 폭을 넘지 않게
+    if (cur && (textWidth(next) > maxPx || (textWidth(next) > target * 1.08 && out.length < n - 1))) {
+      out.push(cur);
       cur = w;
-    } else cur = (cur + " " + w).trim();
+    } else cur = next;
   }
-  if (cur) out.push(cur.trim());
-  // ⛔ 끝에 「갈게요」처럼 짧은 조각만 따로 뜨지 않게(2026-12-21 사용자 지시): 7자 이하 꼬리는 앞 줄에 붙이고(30자까지 한 줄에 들어감),
-  // 붙이면 너무 길면 마지막 두 줄을 단어 기준으로 반반 다시 나눈다
-  if (out.length >= 2 && out[out.length - 1].replace(/ /g, "").length <= 7) {
-    const tail = out.pop() as string;
-    const prev = out.pop() as string;
-    const joined = prev + " " + tail;
-    if (joined.length <= 30) out.push(joined);
-    else {
-      const ws = joined.split(" ");
-      let best = 1, diff = 1e9;
-      for (let i = 1; i < ws.length; i++) {
-        const d = Math.abs(ws.slice(0, i).join(" ").length - ws.slice(i).join(" ").length);
-        if (d < diff) { diff = d; best = i; }
-      }
-      out.push(ws.slice(0, best).join(" "), ws.slice(best).join(" "));
-    }
-  }
-  return out.length ? out : [""];
+  if (cur) out.push(cur);
+  return out;
 };
 
 // 자막 = 「V9.0 자동차롱폼」 자막 스타일(2026-12-21 사용자 지시, 원래 2026-10-25 승인·고정):
@@ -140,7 +136,7 @@ new FontFace("PretendardSub", `url(${pretendardBold})`, {weight: "700"})
 export const Caption: React.FC<{text: string}> = ({text}) => {
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, ""), 22); // 강조 표시([[ ]])는 빼고, 한 줄 22자 안팎
+  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, "")); // 강조 표시([[ ]])는 빼고, 화면에 들어가면 한 문장 한 줄
   const total = chunks.reduce((a, c) => a + Math.max(c.length, 4), 0);
   let acc = 0;
   let cur = chunks[chunks.length - 1];
