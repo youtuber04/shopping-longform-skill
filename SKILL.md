@@ -3,7 +3,7 @@ name: v1-shopping-longform-codex
 description: 한국어 가전·디지털 쇼핑 롱폼을 신규 제작하거나 기존 편을 리메이크한다. 쇼핑롱폼, TOP5, 브랜드 VS, 단일 제품 리뷰에서 제품 선정, 대본, 내레이션, Three.js 기능 설명, HyperFrames, Remotion 렌더와 썸네일 제작을 수행한다. 요청 시 유튜브 업로드까지 진행한다.
 ---
 
-# V2.2 쇼핑롱폼-코덱스 스킬
+# V2.3 쇼핑롱폼-코덱스 스킬
 
 보고와 화면 문구는 한국어로 쓴다. Codex가 도입부부터 본편까지 로컬 코드로 만든다. Google Flow, Muse, Gemini 웹 제작, 다른 코딩 에이전트 호출을 사용하지 않는다. 사용자가 유지하라고 한 기존 파일은 그대로 가져온다. 새 썸네일도 Codex에서 직접 제작한다.
 
@@ -95,6 +95,8 @@ description: 한국어 가전·디지털 쇼핑 롱폼을 신규 제작하거나
 4. OUT/meta_input.json에 title, category, top_label, hook, summary, hashtags, tags, comment_ask를 작성하고 `python scripts/make_meta.py OUT`을 실행한다. OUT/upload에서 제휴 고지, 시간표, 링크, 제품 순서를 검수한다.
 
 ## 유튜브
+
+인앱 브라우저에서 유튜브 작업을 할 때 영상과 광고를 재생하지 않는다. 가능하면 YouTube Studio 또는 API를 이용해 재생 화면을 열지 않는다. 재생 페이지를 열어야 할 때는 자동 재생을 피하고, 영상이나 광고가 재생 중이면 즉시 일시정지한 뒤 정지 상태를 확인한다. 댓글·설명·고정 확인을 위해 재생을 다시 시작하지 않는다. 음소거만으로 재생 금지 조건을 충족한 것으로 보지 않는다.
 
 명시적인 업로드 요청이 있을 때만 실행한다. google-api-python-client, google-auth-oauthlib를 설치한다. PANGPD_YT_DIR 또는 ~/.codex/youtube_oauth에 client_secret.json을 둔다. 최초 연결은 `python scripts/yt_upload.py --auth --channel "채널명"`으로 한다.
 
