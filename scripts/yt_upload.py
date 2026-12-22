@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--comment-only", default=None, help="이미 올린 영상 id 에 댓글만")
     ap.add_argument("--update-meta", default=None, help="이미 올린 영상 id 의 설명란을 upload/description.txt 로 변경")
     ap.add_argument("--comment", action="store_true")
+    ap.add_argument("--allow-missing-naver", action="store_true",
+                    help="이 영상의 네이버 링크 누락을 사용자가 명시적으로 승인한 경우에만 사용")
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--channel-id")
     a = ap.parse_args()
@@ -100,14 +102,28 @@ def main():
 
     if (out / "youtube_upload.json").exists():
         raise SystemExit("업로드 기록이 있습니다. 기존 영상 ID부터 확인하세요.")
+    products = json.loads((out / "products.json").read_text(encoding="utf-8-sig"))
+    missing = [p.get("name") or p.get("model") or "이름 없는 상품"
+               for p in products if not p.get("naver")]
+    if missing and not a.allow_missing_naver:
+        raise SystemExit("네이버 쇼핑커넥트 링크가 없는 상품이 있어 게시를 중단합니다: "
+                         + ", ".join(missing))
+    description = (up / "description.txt").read_text(encoding="utf-8")
+    absent = [p.get("name") or p.get("model") or "이름 없는 상품" for p in products
+              if p.get("naver") and p["naver"] not in description]
+    if absent:
+        raise SystemExit("설명란에 네이버 링크가 없는 상품: " + ", ".join(absent))
     from verify import check
     check(out)
     if a.comment:
         from make_meta import DISCLOSURE_BOTH
         pinned = (up / "pinned_comment.txt").read_text(encoding="utf-8")
-        products = json.loads((out / "products.json").read_text(encoding="utf-8-sig"))
         if not pinned.startswith(DISCLOSURE_BOTH + "\n") or any(not p.get("coupang") or p["coupang"] not in pinned for p in products):
             raise SystemExit("댓글 첫 줄과 쿠팡 링크를 확인하세요.")
+        absent = [p.get("name") or p.get("model") or "이름 없는 상품" for p in products
+                  if p.get("naver") and p["naver"] not in pinned]
+        if absent:
+            raise SystemExit("고정댓글에 네이버 링크가 없는 상품: " + ", ".join(absent))
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     status = {"privacyStatus": "private" if a.publish_at else a.privacy, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": a.synthetic}
@@ -155,3 +171,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
