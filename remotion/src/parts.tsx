@@ -91,37 +91,7 @@ export const Badge: React.FC<{badge?: string}> = ({badge}) => {
 };
 
 // 폭 계산보다 문장 분리가 먼저다. 두 문장이 한 줄에 들어가도 합치지 않는다.
-const SUB_PX = 58;
-const textWidth = (t: string) =>
-  [...t].reduce((a, ch) => a + SUB_PX * (/[가-힣ㄱ-ㆎ]/.test(ch) ? 0.96 : ch === " " ? 0.27 : /[0-9A-Za-z]/.test(ch) ? 0.6 : 0.5), 0);
-
-function fitSentence(sentence: string, maxPx: number): string[] {
-  if (textWidth(sentence) <= maxPx) return [sentence];
-  // 긴 문장 안에서만 줄을 나눈다. 마지막 어절이 혼자 남지 않게 폭을 고르게 배분한다.
-  const words = sentence.split(" ");
-  const n = words.length;
-  const cost = Array(n + 1).fill(Infinity);
-  const next = Array(n).fill(n);
-  cost[n] = 0;
-  for (let i = n - 1; i >= 0; i--) {
-    let width = 0;
-    for (let j = i; j < n; j++) {
-      width += textWidth(words[j]) + (j === i ? 0 : textWidth(" "));
-      if (width > maxPx && j > i) break;
-      const dangling = /^(이|그|저|한|두|세|네|더|잘|약|몇|꼭|딱|또|새|다른|같은)$/.test(words[j]);
-      const score = (maxPx - width) ** 2 + cost[j + 1] + (dangling ? maxPx ** 2 : 0);
-      if (score < cost[i]) {
-        cost[i] = score;
-        next[i] = j + 1;
-      }
-    }
-  }
-  const lines: string[] = [];
-  for (let i = 0; i < n; i = next[i]) lines.push(words.slice(i, next[i]).join(" "));
-  return lines;
-}
-
-export const splitCaption = (s: string, maxPx = 1680): string[] => {
+export const splitCaption = (s: string): string[] => {
   const text = s.trim();
   if (!text) return [""];
   // 2.1기압 같은 소수점은 유지하고 닫는 따옴표와 마침표는 앞 문장에 붙인다.
@@ -130,7 +100,7 @@ export const splitCaption = (s: string, maxPx = 1680): string[] => {
     .split(/[\r\n]+/)
     .map(line => line.trim().replace(/\s+/g, " "))
     .filter(Boolean);
-  return sentences.flatMap(sentence => fitSentence(sentence, maxPx));
+  return sentences;
 };
 
 // 자막 = 「V9.0 자동차롱폼」 자막 스타일(2026-12-21 사용자 지시, 원래 2026-10-25 승인·고정):
@@ -149,7 +119,7 @@ new FontFace("PretendardSub", `url(${pretendardBold})`, {weight: "700"})
 export const Caption: React.FC<{text: string}> = ({text}) => {
   const f = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, "")); // 강조 표시([[ ]])는 빼고, 화면에 들어가면 한 문장 한 줄
+  const chunks = splitCaption(text.replace(/\[\[|\]\]/g, ""));
   const total = chunks.reduce((a, c) => a + Math.max(c.length, 4), 0);
   let acc = 0;
   let cur = chunks[chunks.length - 1];
@@ -166,12 +136,16 @@ export const Caption: React.FC<{text: string}> = ({text}) => {
   if (!cur) return null;
   const start = f < end ? acc : end;
   const prog = Math.min(1, Math.max(0, (f - start) / Math.max(1, end - start)));
+  const ctx = document.createElement("canvas").getContext("2d");
+  if (ctx) ctx.font = "700 58px PretendardSub, sans-serif";
+  const measured = ctx?.measureText(cur).width ?? cur.length * 58;
+  const fontSize = Math.min(58, Math.floor(58 * 1680 / Math.max(1, measured)));
   const words = cur.split(" ");
   const wt = words.reduce((a, w) => a + w.length, 0) || 1;
   let done = 0;
   return (
     <div style={{position: "absolute", left: 70, right: 70, bottom: 90, display: "flex", justifyContent: "center", zIndex: 60}}>
-      <div style={{background: "#FFFFFF", borderRadius: 999, padding: "8px 30px", fontFamily: "PretendardSub, " + font, fontWeight: 700, fontSize: 58, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: -0.5}}>
+      <div style={{background: "#FFFFFF", borderRadius: 999, padding: "8px 30px", fontFamily: "PretendardSub, " + font, fontWeight: 700, fontSize, lineHeight: 1.25, whiteSpace: "nowrap", letterSpacing: -0.5}}>
         {words.map((w, i) => {
           const a = done / wt;
           done += w.length;
