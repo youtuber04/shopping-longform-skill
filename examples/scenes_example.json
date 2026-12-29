@@ -1,7 +1,7 @@
 {
   "fps": 30,
   "bgm": "",
-  "bgmVolume": 0.06,
+  "bgmVolume": 0.04,
   "scenes": [
     {"id": 1, "layout": "footage", "dur": 3, "media": "demo/product.png", "start": 0, "caption": "미니 건조기 덜컥 샀다가 후회하시는 분 많으세요", "chips": [{"text": "가성비", "x": 0.06, "y": 0.1}, {"text": "미니 건조기", "x": 0.18, "y": 0.1}]},
     {"id": 2, "layout": "title", "bg": "white", "dur": 3, "kicker": "건조기는", "title": "비싸고 크다고 [[좋은 게 아니에요]]", "caption": "건조기는 무조건 비싸고 크다고 좋은 게 아니에요", "items": [{"icon": "👨‍👩‍👧", "text": "식구 수"}, {"icon": "👕", "text": "빨래 양", "tag": "+"}, {"icon": "⚖️", "text": "용량", "tag": "+"}, {"icon": "🌀", "text": "건조 방식", "tag": "+"}]},
