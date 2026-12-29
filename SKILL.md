@@ -111,7 +111,7 @@ description: 한국어 가전·디지털 쇼핑 롱폼을 신규 제작하거나
 
 ## 대본과 장면
 
-- 새 기획은 references/reference_analysis.md에서 필요한 구성만 참고한다. 16:9, 1920×1080, 30fps로 단일 3~6분, VS 6~12분, TOP5 9~15분, 전체 라인업 최대 40분을 기준으로 조절한다.
+- 새 기획은 references/reference_analysis.md에서 필요한 구성만 참고한다. 16:9, 1920×1080, 30fps로 단일 3~6분, VS 6~12분, TOP5 9~15분, 전체 라인업 최대 20분을 기준으로 조절한다. 모든 형식의 완성본은 도입부터 마무리까지 3분 이상 20분 이하(180~1200초, 양 끝 포함)로 제작한다. 렌더 전에는 장면 합계, 게시 전에는 최종 MP4 재생 시간을 검사한다. 범위를 벗어나면 대본과 장면을 조정해 다시 검수한다.
 - 첫 15~20초에 구체적인 구매 고민을 던진다. 세 가지 기준을 보여 준 뒤 제품별로 사용 상황, 가격 차이, 기능 원리, 단점과 해결책, 맞는 사람을 설명한다. 마지막에는 첫 질문에 답하고 상황별 표를 보여 준다. 비교 구간은 ‘첫 번째 비교’처럼 쓴다. 과장된 최저가, 확인하지 않은 순위·후기, 없는 쿠폰이나 고정 댓글 안내는 넣지 않는다.
 - examples/scenes_example.json과 remotion/src/types.ts에 맞춰 OUT/scenes.json을 작성한다. 각 장면에 고유 id, caption, 읽기용 tts, layout을 둔다. 첫 장면과 각 구간 시작에만 chapter를 붙인다. 숫자와 영문은 자연스럽게 읽히도록 tts를 한글로 풀고 caption은 사양 표기를 보존한다.
 - [모션그래픽 제작법](references/motion.md)에 따라 Three.js 분해·단면·작동 장면, HyperFrames의 수치·스위치·비교 설명과 제품 실사를 섞는다. Muse 후킹 위에는 Codex 편집 단계에서 검증한 가격 차이나 구매 질문을 자막으로 얹는다. 실사는 사용 가능한 자료에서 고른다. 도해는 실제 제품과 구분해 표시한다. 같은 화면을 세 장면 연속 쓰지 않는다. 요약표는 active로 한 행씩 강조한다.
@@ -124,7 +124,7 @@ description: 한국어 가전·디지털 쇼핑 롱폼을 신규 제작하거나
 
 ## 음성, 렌더, 검수
 
-1. SHOPLONG_TTS_DIR은 scripts/site_tts.py와 연결 설정이 있는 폴더다. 기존 Kore 음성은 `python scripts/tts_scenes.py OUT --voice Kore --workers 4`로 합성한다. 대본 수정 시 --redo 또는 변경한 장면의 새 음성을 사용한다. 연동이 없으면 제공된 녹음 또는 사용 가능한 한국어 음성을 연결하고 실제 길이를 재서 audio와 dur를 채운다.
+1. 회원이 영상 제작을 실행하면 쇼핑롱폼 영상제작설정에 저장된 음성과 해당 회원의 API 연결로 정식 TTS 내레이션을 바로 합성한다. API 키 원문을 조회하거나 채팅으로 받지 않는다. SHOPLONG_TTS_DIR은 해당 회원의 서비스 연결을 사용하는 scripts/site_tts.py 폴더로 지정하고, 저장된 음성명을 --voice에 전달한다. 실행 예시는 `python scripts/tts_scenes.py OUT --voice "홈페이지에서 확인한 음성명" --workers 4`이다. Kore는 회원 설정이 Kore일 때 사용한다. 정상 진행 중에는 크레딧·잔액·예상 사용료를 조회하거나 안내하지 않고 합성 비용 승인을 다시 묻지 않는다. 플랫폼의 실제 인증·권한 제한은 존중한다. 설정 누락이나 실제 호출 실패 때만 필요한 연결 조치를 간단히 알리며 키·원본 오류 응답·계정 사용량은 노출하지 않는다. 실패한 결과를 임시 음성으로 교체해 완료 처리하지 않는다. 합성한 파일의 재생 길이를 확인하고 대본·음성 설정이 동일한 완료 장면은 재사용한다.
 2. `python scripts/fix_sources.py OUT` 실행 전 장면 파일을 백업한다. 변경 구간과 속도를 검수한다. start는 원본 초, rate는 재생 배속이다. 같은 도입부를 분할한 경우 누적 프레임에 배속을 곱해 다음 시작점을 정한다.
 3. `python scripts/render.py OUT --still 45,150`으로 장면별 대표 프레임 번호를 바꿔 검사한다. `python scripts/render.py OUT`으로 final.mp4를 만든다. 3D 검은 화면, 멈춤, 잘린 문구, 번호, 음량과 동기를 확인한다. `python scripts/verify.py OUT`으로 장면과 실제 영상 길이, 해상도, 음성, 썸네일을 대조한다.
 4. OUT/meta_input.json에 title, category, top_label, hook, summary, hashtags, tags, comment_ask를 작성하고 `python scripts/make_meta.py OUT`을 실행한다. OUT/upload에서 제휴 고지, 시간표, 링크, 제품 순서를 검수한다.
