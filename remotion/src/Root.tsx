@@ -48,7 +48,7 @@ export const ShopLong: React.FC = () => {
           </Sequence>
         );
       })}
-      {P.bgm ? <Audio src={staticFile(P.bgm)} volume={P.bgmVolume ?? 0.06} loop /> : null}
+      {P.bgm ? <Audio src={staticFile(P.bgm)} volume={0.04} loop /> : null}
     </AbsoluteFill>
   );
 };
