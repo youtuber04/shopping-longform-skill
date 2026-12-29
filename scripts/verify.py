@@ -15,8 +15,8 @@ def probe(path):
 
 
 def check_duration(seconds):
-    if not 180 <= seconds <= 1200:
-        raise SystemExit(f"쇼핑롱폼 길이는 180~1200초여야 합니다. 현재 {seconds:.3f}초")
+    if not 300 <= seconds <= 1200:
+        raise SystemExit(f"쇼핑롱폼 길이는 300~1200초여야 합니다. 현재 {seconds:.3f}초")
 
 
 def check_products(out):
