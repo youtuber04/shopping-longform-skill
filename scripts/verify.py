@@ -14,6 +14,11 @@ def probe(path):
     return json.loads(result)
 
 
+def check_duration(seconds):
+    if not 180 <= seconds <= 1200:
+        raise SystemExit(f"쇼핑롱폼 길이는 180~1200초여야 합니다. 현재 {seconds:.3f}초")
+
+
 def check_products(out):
     products = load(out / "products.json")
     if not products or any(not isinstance(p.get("price"), (int, float)) or not 100000 <= p["price"] < float("inf") for p in products):
@@ -54,9 +59,11 @@ def check(out, inputs_only=False):
             if (scene.get(side) or {}).get("media"):
                 asset(scene[side]["media"])
     print(f"{len(ids)}장면 / {frames}프레임 / {frames / fps:.2f}초")
+    check_duration(frames / fps)
     if inputs_only:
         return
     result = probe(asset("final.mp4"))
+    check_duration(float(result["format"]["duration"]))
     tracks = {x["codec_type"]: x for x in result["streams"]}
     video = tracks.get("video", {})
     if (video.get("width"), video.get("height")) != (1920, 1080) or "audio" not in tracks:
