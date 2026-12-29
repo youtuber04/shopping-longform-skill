@@ -63,7 +63,7 @@ def main():
                 if wav.is_file() and wav.stat().st_size > 2000:
                     break
             else:
-                raise RuntimeError("TTS 실패 %s: %s" % (s["id"], (r.stderr or r.stdout)[-300:]))
+                raise RuntimeError("장면 %s 음성 합성에 실패했습니다. 홈페이지 TTS 연결 상태를 확인하세요." % s["id"])
         s["audio"] = "audio/%s" % wav.name
         s["dur"] = round(dur(wav) + a.pad, 3)
         return s["id"]
