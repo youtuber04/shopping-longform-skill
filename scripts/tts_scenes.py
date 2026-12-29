@@ -15,6 +15,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from _common import load, save, env as setting
 
@@ -55,17 +56,31 @@ def main():
 
     def one(s):
         wav = out / "audio" / ("%03d.wav" % int(s["id"]))
-        if a.redo or not wav.is_file() or wav.stat().st_size < 2000:
-            text = s.get("tts") or s["caption"]
-            for _ in range(3):
-                r = subprocess.run([sys.executable, "scripts/site_tts.py", text, str(wav), "--kind", "economy", "--voice", a.voice],
-                                   cwd=d, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
-                if wav.is_file() and wav.stat().st_size > 2000:
-                    break
-            else:
-                raise RuntimeError("장면 %s 음성 합성에 실패했습니다. 홈페이지 TTS 연결 상태를 확인하세요." % s["id"])
-        s["audio"] = "audio/%s" % wav.name
-        s["dur"] = round(dur(wav) + a.pad, 3)
+        spoken = wav.with_name(wav.stem + "-115.wav")
+        with TemporaryDirectory(dir=wav.parent) as temp:
+            temp_dir = Path(temp)
+            if a.redo or not wav.is_file() or wav.stat().st_size < 2000:
+                text = s.get("tts") or s["caption"]
+                for attempt in range(3):
+                    raw = temp_dir / f"raw-{attempt}.wav"
+                    result = subprocess.run(
+                        [sys.executable, "scripts/site_tts.py", text, str(raw), "--kind", "economy", "--voice", a.voice],
+                        cwd=d, env=env, capture_output=True,
+                    )
+                    if result.returncode == 0 and raw.is_file() and raw.stat().st_size > 2000:
+                        raw.replace(wav)
+                        break
+                else:
+                    raise RuntimeError("장면 %s 음성 합성에 실패했습니다. 홈페이지 TTS 연결 상태를 확인하세요." % s["id"])
+            # Always derive playback audio from the original, including on resume.
+            converted = temp_dir / "spoken.wav"
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", str(wav), "-af", "atempo=1.15", str(converted)],
+                check=True,
+            )
+            converted.replace(spoken)
+        s["audio"] = "audio/%s" % spoken.name
+        s["dur"] = round(dur(spoken) + a.pad, 3)
         return s["id"]
 
     with ThreadPoolExecutor(a.workers) as ex:
